@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopSec - E-Commerce DevSecOps Target App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1 class="brand">ShopSec</h1>
+        <p class="subtitle">DevSecOps Capstone Target Web E-Commerce</p>
+      </div>
+      <div class="auth-status" id="authStatus">Not logged in</div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <section class="panel">
+      <h2>Product Catalog &amp; Search</h2>
+      <form id="searchForm" class="search-bar">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search products (e.g. Keyboard, Headset)..."
+        />
+        <button type="submit">Search</button>
+        <button type="button" id="resetSearchBtn" class="btn-secondary">Reset</button>
+      </form>
+      <div id="productMessage" class="feedback"></div>
+      <div id="productList" class="product-grid"></div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Login</h2>
+        <p class="hint">Demo accounts: <code>alice / alice123</code>, <code>bob / bob123</code>, <code>admin / admin123</code></p>
+        <form id="loginForm" class="stack-form">
+          <label>
+            Username
+            <input type="text" id="usernameInput" required placeholder="alice" />
+          </label>
+          <label>
+            Password
+            <input type="password" id="passwordInput" required placeholder="••••••••" />
+          </label>
+          <button type="submit">Sign In</button>
+          <button type="button" id="logoutBtn" class="btn-secondary hidden">Sign Out</button>
+        </form>
+        <div id="loginMessage" class="feedback"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Add Product Review</h2>
+        <form id="reviewForm" class="stack-form">
+          <label>
+            Product
+            <select id="reviewProductSelect" required></select>
+          </label>
+          <label>
+            Author
+            <input type="text" id="reviewAuthor" placeholder="Your name" />
+          </label>
+          <label>
+            Rating (1-5)
+            <select id="reviewRating">
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Good</option>
+              <option value="3">3 - Average</option>
+              <option value="2">2 - Poor</option>
+              <option value="1">1 - Bad</option>
+            </select>
+          </label>
+          <label>
+            Comment
+            <textarea id="reviewComment" rows="3" required placeholder="Write your review..."></textarea>
+          </label>
+          <button type="submit">Submit Review</button>
+        </form>
+        <div id="reviewMessage" class="feedback"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Observability &amp; Admin Check</h2>
+        <div class="links">
+          <a href="/health" target="_blank" rel="noopener">GET /health</a>
+          <a href="/metrics" target="_blank" rel="noopener">GET /metrics</a>
+          <button type="button" id="loadUsersBtn" class="btn-secondary">Check /api/admin/users</button>
+        </div>
+        <div id="adminUsersOutput" class="code-box hidden"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      ShopSec Capstone Target &mdash; Intentionally contains controlled vulnerabilities for SonarQube, Trivy, and OWASP ZAP testing.
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
