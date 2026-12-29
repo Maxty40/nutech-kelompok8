@@ -24,7 +24,7 @@ function createApp() {
   app.use('/api/products', productRoutes);
   app.use('/api/admin', adminRoutes);
 
-  app.use(express.static(path.join(__dirname, 'public')));
+  app.use(express.static(path.join(__dirname, '..', 'frontend', 'dist')));
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Endpoint not found' });

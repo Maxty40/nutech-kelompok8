@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+frontend/node_modules/
 
 # Environment variables
 .env
@@ -12,6 +13,7 @@ coverage/
 # Build output
 dist/
 build/
+frontend/dist/
 
 # Logs
 logs/
