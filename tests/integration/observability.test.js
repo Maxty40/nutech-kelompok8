@@ -59,11 +59,22 @@ describe('Observability endpoints & middleware (integration)', () => {
     expect(infoLog.statusCode).toBe(200);
   });
 
-  test('exposes wildcard CORS header (VULN-5 security misconfiguration)', async () => {
+  test('rejects untrusted CORS origin with 403', async () => {
     const res = await request(app)
       .get('/health')
       .set('Origin', 'https://untrusted.example.com');
 
-    expect(res.headers['access-control-allow-origin']).toBe('*');
+    expect(res.status).toBe(403);
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
+
+  test('allows trusted CORS origin from allowlist', async () => {
+    const res = await request(app)
+      .get('/health')
+      .set('Origin', 'http://localhost:3000');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:3000');
+  });
+
 });
