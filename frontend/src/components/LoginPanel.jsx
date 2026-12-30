@@ -21,7 +21,7 @@ export default function LoginPanel({ isLoggedIn, onLoginSuccess, onLogout }) {
       setPassword('');
       setFeedback({
         message: `Welcome back, ${data.user.username}!`,
-        type: 'success'
+        type: 'success',
       });
     } catch (err) {
       setFeedback({ message: `Login error: ${err.message}`, type: 'error' });
@@ -32,6 +32,8 @@ export default function LoginPanel({ isLoggedIn, onLoginSuccess, onLogout }) {
     onLogout();
     setFeedback({ message: 'Signed out.', type: 'success' });
   };
+
+  const feedbackClassName = feedback.type ? `feedback ${feedback.type}` : 'feedback';
 
   return (
     <section className="panel">
@@ -64,16 +66,18 @@ export default function LoginPanel({ isLoggedIn, onLoginSuccess, onLogout }) {
           />
         </label>
         <button type="submit">Sign In</button>
-        <button
-          type="button"
-          id="logoutBtn"
-          className={`btn-secondary${isLoggedIn ? '' : ' hidden'}`}
-          onClick={handleLogoutClick}
-        >
-          Sign Out
-        </button>
+        {isLoggedIn && (
+          <button
+            type="button"
+            id="logoutBtn"
+            className="btn-secondary"
+            onClick={handleLogoutClick}
+          >
+            Sign Out
+          </button>
+        )}
       </form>
-      <div id="loginMessage" className={`feedback ${feedback.type}`.trim()}>
+      <div id="loginMessage" className={feedbackClassName}>
         {feedback.message}
       </div>
     </section>
