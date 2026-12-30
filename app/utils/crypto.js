@@ -1,14 +1,25 @@
 const crypto = require('crypto');
 
-// TODO: VULN-3 - SAST/Weak Cryptography: Using MD5 for password hashing instead of bcrypt/argon2/scrypt with per-user salt.
+const KEY_LENGTH = 64;
+
 function hashPassword(password) {
-  return crypto.createHash('md5').update(String(password)).digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derivedKey = crypto.scryptSync(String(password), salt, KEY_LENGTH).toString('hex');
+  return `${salt}:${derivedKey}`;
 }
 
-// TODO: VULN-3 - SAST/Weak Cryptography: Verifying passwords against unsalted MD5 digest.
 function verifyPassword(password, storedHash) {
-  const candidateHash = hashPassword(password);
-  return candidateHash === storedHash;
+  if (!storedHash || !storedHash.includes(':')) {
+    return false;
+  }
+  const [salt, keyHex] = storedHash.split(':');
+  const keyBuffer = Buffer.from(keyHex, 'hex');
+  const derivedBuffer = crypto.scryptSync(String(password), salt, KEY_LENGTH);
+
+  if (keyBuffer.length !== derivedBuffer.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(keyBuffer, derivedBuffer);
 }
 
 module.exports = {
