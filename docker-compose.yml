@@ -6,9 +6,9 @@ services:
     environment:
       POSTGRES_DB: ecommerce
       POSTGRES_USER: ecommerce_user
-      POSTGRES_PASSWORD: ecommerce_password
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${DB_HOST_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -37,7 +37,7 @@ services:
       DB_PORT: 5432
       DB_NAME: ecommerce
       DB_USER: ecommerce_user
-      DB_PASSWORD: ecommerce_password
+      DB_PASSWORD: ${DB_PASSWORD}
     ports:
       - "3000:3000"
     networks:
