@@ -39,8 +39,9 @@ export default function App() {
       if (!search) {
         setCatalogProducts(items);
       }
+      const searchSuffix = search ? ` for "${search}"` : '';
       setProductFeedback({
-        message: `Showing ${data.count} product(s)${search ? ` for "${search}"` : ''}.`,
+        message: `Showing ${data.count} product(s)${searchSuffix}.`,
         type: 'success'
       });
     } catch (err) {

@@ -51,56 +51,52 @@ export default function ReviewForm({ products, user, onReviewSubmitted }) {
     <section className="panel">
       <h2>Add Product Review</h2>
       <form id="reviewForm" className="stack-form" onSubmit={handleSubmit}>
-        <label>
-          Product
-          <select
-            id="reviewProductSelect"
-            required
-            value={productId}
-            onChange={(event) => setProductId(event.target.value)}
-          >
-            {products.map((product) => (
-              <option key={product.id} value={String(product.id)}>
-                {product.id} - {product.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Author
-          <input
-            type="text"
-            id="reviewAuthor"
-            placeholder="Your name"
-            value={author}
-            onChange={(event) => setAuthor(event.target.value)}
-          />
-        </label>
-        <label>
-          Rating (1-5)
-          <select
-            id="reviewRating"
-            value={rating}
-            onChange={(event) => setRating(event.target.value)}
-          >
-            <option value="5">5 - Excellent</option>
-            <option value="4">4 - Good</option>
-            <option value="3">3 - Average</option>
-            <option value="2">2 - Poor</option>
-            <option value="1">1 - Bad</option>
-          </select>
-        </label>
-        <label>
-          Comment
-          <textarea
-            id="reviewComment"
-            rows="3"
-            required
-            placeholder="Write your review..."
-            value={comment}
-            onChange={(event) => setComment(event.target.value)}
-          />
-        </label>
+        <label htmlFor="reviewProductSelect">Product</label>
+        <select
+          id="reviewProductSelect"
+          required
+          value={productId}
+          onChange={(event) => setProductId(event.target.value)}
+        >
+          {products.map((product) => (
+            <option key={product.id} value={String(product.id)}>
+              {product.id} - {product.name}
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="reviewAuthor">Author</label>
+        <input
+          type="text"
+          id="reviewAuthor"
+          placeholder="Your name"
+          value={author}
+          onChange={(event) => setAuthor(event.target.value)}
+        />
+
+        <label htmlFor="reviewRating">Rating (1-5)</label>
+        <select
+          id="reviewRating"
+          value={rating}
+          onChange={(event) => setRating(event.target.value)}
+        >
+          <option value="5">5 - Excellent</option>
+          <option value="4">4 - Good</option>
+          <option value="3">3 - Average</option>
+          <option value="2">2 - Poor</option>
+          <option value="1">1 - Bad</option>
+        </select>
+
+        <label htmlFor="reviewComment">Comment</label>
+        <textarea
+          id="reviewComment"
+          rows="3"
+          required
+          placeholder="Write your review..."
+          value={comment}
+          onChange={(event) => setComment(event.target.value)}
+        />
+
         <button type="submit">Submit Review</button>
       </form>
       <div id="reviewMessage" className={`feedback ${feedback.type}`.trim()}>

@@ -6,7 +6,7 @@ const {
 } = require('./metrics');
 
 function resolveRouteLabel(req) {
-  if (req.route && req.route.path) {
+  if (req.route?.path) {
     return `${req.baseUrl || ''}${req.route.path}`;
   }
   return req.path || req.originalUrl || 'unknown';
