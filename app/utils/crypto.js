@@ -1,17 +1,50 @@
-const crypto = require('crypto');
+const crypto = require('node:crypto');
 
-// TODO: VULN-3 - SAST/Weak Cryptography: Using MD5 for password hashing instead of bcrypt/argon2/scrypt with per-user salt.
+const SALT_BYTES = 16;
+const KEY_LENGTH = 64;
+const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1 };
+
 function hashPassword(password) {
-  return crypto.createHash('md5').update(String(password)).digest('hex');
+  if (typeof password !== 'string' || password.length === 0) {
+    throw new TypeError('Password must be a non-empty string');
+  }
+
+  const salt = crypto.randomBytes(SALT_BYTES).toString('hex');
+  const derivedKey = crypto.scryptSync(password, salt, KEY_LENGTH, SCRYPT_OPTIONS).toString('hex');
+
+  return `${salt}:${derivedKey}`;
 }
 
-// TODO: VULN-3 - SAST/Weak Cryptography: Verifying passwords against unsalted MD5 digest.
 function verifyPassword(password, storedHash) {
-  const candidateHash = hashPassword(password);
-  return candidateHash === storedHash;
+  if (typeof password !== 'string' || typeof storedHash !== 'string') {
+    return false;
+  }
+
+  const parts = storedHash.split(':');
+  if (parts.length !== 2) {
+    return false;
+  }
+
+  const [salt, expectedHex] = parts;
+  if (!salt || !expectedHex) {
+    return false;
+  }
+
+  try {
+    const expectedBuffer = Buffer.from(expectedHex, 'hex');
+    const actualBuffer = crypto.scryptSync(password, salt, KEY_LENGTH, SCRYPT_OPTIONS);
+
+    if (expectedBuffer.length !== actualBuffer.length) {
+      return false;
+    }
+
+    return crypto.timingSafeEqual(expectedBuffer, actualBuffer);
+  } catch {
+    return false;
+  }
 }
 
 module.exports = {
   hashPassword,
-  verifyPassword
+  verifyPassword,
 };
