@@ -1,6 +1,6 @@
 # ShopSec — E-Commerce DevSecOps Capstone Project
 
-Target **Web E-Commerce** application (Option A) built with Node.js (Express), PostgreSQL (with in-memory mock fallback), Prometheus metrics, ELK-ready JSON logs, and a controlled set of security vulnerabilities (`VULN-1` to `VULN-5`) for SAST/DAST scanning and staged remediation.
+Target **Web E-Commerce** application (Option A) built with React.js (Vite), Node.js (Express), PostgreSQL (with in-memory mock fallback), Prometheus metrics, ELK-ready JSON logs, and a controlled set of security vulnerabilities (`VULN-1` to `VULN-5`) for SAST/DAST scanning and staged remediation.
 
 > **Disclaimer:** This repository intentionally contains security vulnerabilities marked with `// TODO: VULN-X` for educational DevSecOps testing (SonarQube, Trivy, OWASP ZAP). Do not deploy this baseline version to production.
 
@@ -29,7 +29,8 @@ See [docs/architecture.md](docs/architecture.md) and [docs/adr/](docs/adr/) for 
 
 ```text
 .
-├── app/                 # Backend (Express) & Frontend (HTML/CSS/JS)
+├── app/                 # Backend (Express)
+├── frontend/            # Frontend (React.js + Vite -> built to frontend/dist)
 ├── tests/
 │   ├── unit/            # Unit tests (crypto, logger, db fallback)
 │   └── integration/     # API & observability tests (Supertest)
@@ -51,18 +52,21 @@ See [docs/architecture.md](docs/architecture.md) and [docs/adr/](docs/adr/) for 
 | `alice` | `alice123` | `customer` |
 | `bob` | `bob123` | `customer` |
 
-## Getting Started (Local Node.js)
+## Getting Started (Local Node.js + React)
 
-1. Install dependencies:
+1. Install backend & frontend dependencies:
    ```bash
    npm install
+   npm run frontend:install
    ```
-2. Run the app (automatically uses in-memory mock data if PostgreSQL is not configured):
+2. Build the React frontend and run Express (serves `frontend/dist` and automatically uses in-memory mock data if PostgreSQL is not configured):
    ```bash
+   npm run frontend:build
    npm start
    ```
    Open [http://localhost:3000](http://localhost:3000).
-3. Optional: copy `.env.example` to `.env` to point at an existing PostgreSQL instance.
+3. For frontend hot-reload development, run the backend in one terminal (`npm run dev`) and Vite in another (`npm run frontend:dev`), then open [http://localhost:5173](http://localhost:5173). Vite proxies `/api`, `/health`, and `/metrics` to `http://localhost:3000`.
+4. Optional: copy `.env.example` to `.env` to point at an existing PostgreSQL instance.
 
 ## Running Tests & Coverage
 

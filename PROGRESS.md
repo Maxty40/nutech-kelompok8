@@ -41,14 +41,14 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | No | Nama | NIM | Username GitHub | Komponen PIC | Commit Non-Merge (≥ 5) | Status |
 | :---: | --- | --- | --- | --- | :---: | :---: |
 | 1 | Dhiauddin Arfa | 0110225146 | Maxty40 | DevOps | 1 / 5 | 🔴 |
-| 2 | Yulia Fitri | 0110225 | yuliafitry | DevOps | 0 / 5 | 🔴 |
-| 3 | Fabian Damar Setiawan | 0110225 | FabianDamarSetiawan | Developer | 0 / 5 | 🔴 |
-| 4 | Zufar Muzhaffar A. N. | 0110225 | Haaciih | Security | 0 / 5 | 🔴 |
-| 5 | M. Taufiq Ridho | 0110225 | RidhoTI01 | Security | 0 / 5 | 🔴 |
-| 6 | Zihan Diva | 0110225 | Zihandiva444 | QA & Docs | 0 / 5 | 🔴 |
-| 7 | Alya Dwi Cahyani | 0110225 | alyaadwicahya524-lgtm  | QA & Docs | 0 / 5 | 🔴 |
-| 8 | Harits Qital | 0110225 | — | Monitoring | 0 / 5 | 🔴 |
-| 9 | Gizan Reifan | 0110225 | PanXLucifer | Monitoring | 0 / 5 | 🔴 |
+| 2 | Yulia Fitri | 0110225050 | yuliafitry | DevOps | 0 / 5 | 🔴 |
+| 3 | Fabian Damar Setiawan | 0110225140 | FabianDamarSetiawan | Developer | 0 / 5 | 🔴 |
+| 4 | Zufar Muzhaffar A. N. | 0110225029 | Haaciih | Security | 0 / 5 | 🔴 |
+| 5 | M. Taufiq Ridho | 0110225031 | RidhoTI01 | Security | 0 / 5 | 🔴 |
+| 6 | Zihan Diva | 0110225069 | Zihandiva444 | QA & Docs | 0 / 5 | 🔴 |
+| 7 | Alya Dwi Cahyani | 0110225138 | alyaadwicahya524-lgtm  | QA & Docs | 0 / 5 | 🔴 |
+| 8 | Harits Qital | 0110225 | qitalhharis | Monitoring | 0 / 5 | 🔴 |
+| 9 | Giza Reifan | 0110225029 | PanXLucifer | Monitoring | 0 / 5 | 🔴 |
 
 ---
 
@@ -221,8 +221,8 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | `VULN-1` | SAST / SQL Injection | `app/routes/products.js`, `app/config/db.js` | [ ] Tercatat | [ ] Parameterized query (`$1`, `$2`) | 🔴 Belum diremediasi |
 | `VULN-2` | SAST / Hardcoded Secret | `app/routes/auth.js` | [ ] Tercatat | [ ] Load `process.env.JWT_SECRET` / Vault | 🔴 Belum diremediasi |
 | `VULN-3` | SAST / Weak Cryptography | `app/utils/crypto.js`, `app/config/db.js`, `docker/init.sql` | [ ] Tercatat | [ ] Migrasi ke `bcrypt`/`argon2` | 🔴 Belum diremediasi |
-| `VULN-4` | DAST / Stored XSS | `app/routes/products.js`, `app/public/script.js` | [ ] Tercatat | [ ] Sanitasi input & escape HTML / `textContent` | 🔴 Belum diremediasi |
-| `VULN-5` | DAST / Misconfig & Broken Access Control | `app/app.js`, `app/routes/admin.js` | [ ] Tercatat | [ ] `helmet`, batasi CORS, JWT + cek `role === 'admin'` | 🔴 Belum diremediasi |
+| `VULN-4` | DAST / Stored XSS | `app/routes/products.js`, `frontend/src/components/ProductCard.jsx` | [ ] Tercatat | [ ] Sanitasi input & render JSX aman (hapus `dangerouslySetInnerHTML`) | 🔴 Belum diremediasi |
+| `VULN-5` | DAST / Misconfig & Broken Access Control | `app/app.js`, `app/routes/admin.js`, `frontend/src/api.js` | [ ] Tercatat | [ ] `helmet`, batasi CORS, JWT + cek `role === 'admin'`, kirim header `Authorization` | 🔴 Belum diremediasi |
 
 ---
 
@@ -249,8 +249,8 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 ## Catatan Teknis & Hal yang Perlu Diperhatikan
 
-1. **Ukuran image Docker (`production` vs `builder`):** Pada `docker/Dockerfile`, kedua stage sama-sama memakai `FROM node:22-alpine` dan stage `builder` langsung menjalankan `npm ci --omit=dev && npm cache clean --force`, sehingga ukuran akhir `production` kemungkinan nyaris sama dengan `builder`. Pertimbangkan instalasi build tools / `devDependencies` atau tahap build nyata di `builder` agar perbedaan ukuran terlihat jelas saat verifikasi.
-2. **Aturan *"tidak boleh mengandung source code lengkap"* di image production:** Karena aplikasi berbasis Node.js tanpa tahap transpilasi/bundling, `app/` saat ini disalin langsung ke image `production`. Pertimbangkan bundling/minifikasi saat build atau siapkan penjelasan arsitektural yang kuat saat presentasi.
+1. **Ukuran image Docker (`production` vs `builder`):** `docker/Dockerfile` sekarang sudah memiliki tahap build nyata (`frontend/` React + Vite di stage `builder` → hanya menyalin `frontend/dist` ke stage `production`). Tetap lakukan verifikasi ukuran image via `docker build --target builder` vs `docker build --target production` setelah build berjalan.
+2. **Aturan *"tidak boleh mengandung source code lengkap"* di image production:** Frontend di image `production` kini hanya berupa bundle statis ter-minify (`frontend/dist/`). Untuk backend Express (`app/`), siapkan penjelasan arsitektural bila ditanyakan saat presentasi (Node.js runtime tanpa kompilasi biner).
 3. **Credential plaintext:** `docker-compose.yml` masih menuliskan `POSTGRES_PASSWORD: ecommerce_password` dan `DB_PASSWORD: ecommerce_password` secara plaintext. Pindahkan ke variabel `${DB_PASSWORD}` dari `.env` (lokal) atau Ansible Vault (staging/prod). Pastikan juga `.env` tidak pernah ter-commit ke Git.
 4. **Metrik `Active connections` (Grafana Panel 8):** Belum diekspos dari aplikasi Express. Bisa diambil dari Nginx (`stub_status` + `nginx-prometheus-exporter`) atau ditambahkan gauge koneksi aktif di `app/middleware/metrics.js`.
 5. **Monolith vs "microservices":** Narasi pengantar PDF menyebut platform e-commerce microservices, tetapi Tugas poin 2 memperbolehkan *"satu aplikasi web sederhana"*. Cantumkan alasan pemilihan arsitektur di bagian Pendahuluan laporan.
@@ -265,3 +265,4 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | 2026-12-28 | Tim | Audit awal proyek terhadap ketentuan PDF UAS; verifikasi `npm run test:coverage` (31/31 passed, Stmts 86.88%) |
 | 2026-12-29 | Maxty40 | Inisialisasi Git, rename `master` → `main`, buat branch `develop`, tambah remote `origin` (`nutech-kelompok8`) |
 | 2026-12-29 | — | Membuat `PROGRESS.md` sebagai tracker resmi progres UAS |
+| 2026-12-29 | — | Integrasi frontend React.js + Vite di `frontend/` (disajikan Express dari `frontend/dist`, UI identik, `VULN-4` & `VULN-5` dipertahankan untuk baseline scan) |
