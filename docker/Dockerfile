@@ -1,10 +1,18 @@
-# Stage 1: Builder - install dependencies and prepare production node_modules
+# Stage 1: Builder - build React frontend (Vite) and install backend runtime dependencies
 FROM node:22-alpine AS builder
 
 WORKDIR /usr/src/app
 
+# Install backend production dependencies
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev && npm cache clean --force
+
+# Install frontend dependencies (including Vite build tools) and build static bundle
+COPY frontend/package.json frontend/package-lock.json* ./frontend/
+RUN cd frontend && if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+COPY frontend ./frontend
+RUN cd frontend && npm run build
 
 COPY app ./app
 
@@ -19,6 +27,7 @@ WORKDIR /usr/src/app
 COPY --from=builder --chown=node:node /usr/src/app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /usr/src/app/package.json ./package.json
 COPY --from=builder --chown=node:node /usr/src/app/app ./app
+COPY --from=builder --chown=node:node /usr/src/app/frontend/dist ./frontend/dist
 
 USER node
 
