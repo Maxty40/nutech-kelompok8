@@ -1,0 +1,41 @@
+---
+- name: Deploy ShopSec to staging
+  hosts: all
+  become: true
+  vars:
+    deploy_path: /opt/shopsec
+    deploy_ref: "{{ lookup('env', 'DEPLOY_REF') | default('develop', true) }}"
+    repo_url: "{{ lookup('env', 'REPOSITORY_URL') }}"
+  tasks:
+    - name: Validate deployment inputs
+      ansible.builtin.assert:
+        that:
+          - repo_url | length > 0
+          - lookup('env', 'DB_PASSWORD') | length > 0
+        fail_msg: Set REPOSITORY_URL and the staging database password in Jenkins credentials.
+
+    - name: Ensure deployment directory exists
+      ansible.builtin.file:
+        path: "{{ deploy_path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Check out requested revision
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ deploy_path }}"
+        version: "{{ deploy_ref }}"
+        update: true
+
+    - name: Build and start application stack
+      community.docker.docker_compose_v2:
+        project_src: "{{ deploy_path }}"
+        state: present
+        build: always
+        pull: missing
+        wait: true
+        wait_timeout: 180
+      environment:
+        DB_PASSWORD: "{{ lookup('env', 'DB_PASSWORD') }}"
