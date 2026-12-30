@@ -16,7 +16,8 @@ flowchart LR
 
 | Path | Purpose |
 | --- | --- |
-| `app/` | Express backend API, observability middleware, DB layer, and static HTML/CSS/JS frontend |
+| `app/` | Express backend API, observability middleware, and DB layer |
+| `frontend/` | React.js + Vite frontend (`src/` built into `frontend/dist`, served by Express) |
 | `tests/unit/` | Unit tests for crypto, logger, and database fallback logic |
 | `tests/integration/` | Supertest API integration tests for all routes and observability endpoints |
 | `docker/` | Multi-stage Dockerfile (`node:22-alpine`, non-root) and PostgreSQL seed script (`init.sql`) |
@@ -63,5 +64,5 @@ Every HTTP request writes a single-line JSON object to `stdout`:
 | `VULN-1` | SAST / SQL Injection | `app/routes/products.js`, `app/config/db.js` | Direct string concatenation into SQL query | Use parameterized queries (`$1`, `$2`) |
 | `VULN-2` | SAST / Hardcoded Secret | `app/routes/auth.js` | Hardcoded `JWT_SECRET` string | Load from `process.env.JWT_SECRET` / secret manager |
 | `VULN-3` | SAST / Weak Cryptography | `app/utils/crypto.js`, `app/config/db.js`, `docker/init.sql` | Unsalted MD5 password hashing | Migrate to `bcrypt` or `argon2` with per-user salt |
-| `VULN-4` | DAST / Stored XSS | `app/routes/products.js`, `app/public/script.js` | Unsanitized review storage & `innerHTML` rendering | Sanitize/validate input and escape HTML / use `textContent` |
-| `VULN-5` | DAST / Misconfiguration & Broken Access Control | `app/app.js`, `app/routes/admin.js` | No Helmet, wildcard CORS `*`, unprotected `/api/admin/users` | Enable `helmet`, restrict CORS origins, enforce JWT + `role === 'admin'` middleware |
+| `VULN-4` | DAST / Stored XSS | `app/routes/products.js`, `frontend/src/components/ProductCard.jsx` | Unsanitized review storage & `dangerouslySetInnerHTML` rendering | Sanitize/validate input and render escaped JSX text |
+| `VULN-5` | DAST / Misconfiguration & Broken Access Control | `app/app.js`, `app/routes/admin.js`, `frontend/src/api.js` | No Helmet, wildcard CORS `*`, unprotected `/api/admin/users` (no `Authorization` header sent) | Enable `helmet`, restrict CORS origins, enforce JWT + `role === 'admin'` middleware, send `Authorization: Bearer <token>` |
