@@ -93,6 +93,8 @@ Stop services:
 docker compose down -v
 ```
 
+Jenkins CI/CD setup, staging deployment, and Docker image-size verification are documented in [docs/devops-pipeline.md](docs/devops-pipeline.md).
+
 ## Note on GitLeaks Pre-Commit Hook
 
 As planned for the baseline security assessment, **no GitLeaks pre-commit hook** is installed locally yet so the initial vulnerable baseline (`VULN-1` to `VULN-5`) can be committed and scanned by the Security team first.

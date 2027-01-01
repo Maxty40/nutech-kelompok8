@@ -2,7 +2,7 @@
 
 Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
->**Terakhir diperbarui:** 2026-12-29  
+>**Terakhir diperbarui:** 2026-12-30
 >**Repository:** `https://github.com/Maxty40/nutech-kelompok8`  
 
 **Aturan Branch:** 
@@ -22,9 +22,9 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | --- | --- | :---: | --- |
 | **Umum** | Kelompok, aplikasi objek, integrasi end-to-end | 🟡 Berjalan | Aplikasi target sudah siap; kelompok & integrasi belum lengkap |
 | **a** | Repository & Version Control (Git / GitHub / GitFlow) | 🟡 Berjalan | Repo, `main`, `develop`, `docs/`, `.gitignore`, `README.md` ada; branch protection, `feature/*`, `hotfix/*`, commit anggota, dan verifikasi publik belum |
-| **b** | Continuous Integration (Jenkins & SonarQube) | 🟡 Berjalan | Unit/integration test & coverage ≥ 70% sudah lulus; `Jenkinsfile`, SonarQube, webhook, notifikasi belum |
+| **b** | Continuous Integration (Jenkins & SonarQube) | 🟡 Berjalan | `Jenkinsfile`, coverage gate, konfigurasi scanner, archive artifact tersedia; setup server SonarQube/webhook, notifikasi, dan bukti scan menunggu konfigurasi Jenkins |
 | **c** | Configuration Management (Ansible) | 🔴 Belum | Playbook, inventory, `group_vars/`, `host_vars/`, Ansible Vault belum dibuat |
-| **d** | Continuous Deployment (Jenkins CD & Rollback) | 🔴 Belum | Endpoint `GET /health` sudah siap; stage CD, retry health check, approval gate, rollback belum |
+| **d** | Continuous Deployment (Jenkins CD & Rollback) | 🟡 Berjalan | Stage deploy dan health check staging tersedia; production gate dan rollback belum |
 | **e** | Kontainerisasi & Orkestrasi (Docker & Compose) | 🟡 Berjalan | Multi-stage `Dockerfile` + `HEALTHCHECK` ada; `docker-compose.yml` baru 2/4 service (`app`, `db`) |
 | **f** | Monitoring Infrastruktur & Keamanan (Prometheus & Grafana) | 🟡 Berjalan | Endpoint `GET /metrics` sudah siap; Prometheus config, exporters, alerts, Alertmanager, Grafana belum |
 | **g** | Manajemen Log (ELK Stack & Filebeat) | 🟡 Berjalan | Structured JSON log ke `stdout` sudah siap; stack ELK, `logstash.conf`, Filebeat, Kibana belum |
@@ -89,14 +89,14 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 ### b) Continuous Integration dengan Jenkins (Pertemuan 4–6)
 
 - [x] Unit & integration test suite siap dan coverage ≥ 70% (`jest.config.js` threshold 70%; hasil run terakhir: 7 suites / 31 tests passed — Stmts `86.88%`, Branch `75.4%`, Funcs `89.36%`, Lines `87.6%`)
-- [ ] Buat `Jenkinsfile` declarative pipeline dengan minimal **5 stage berurutan**:
-  - [ ] Stage 1: `Checkout` (clone repo)
-  - [ ] Stage 2: `Build` (install dependensi & compile)
-  - [ ] Stage 3: `Unit Test` (jalankan test suite; pipeline **GAGAL** otomatis jika coverage < 70%)
-  - [ ] Stage 4: `SAST via SonarQube` (analisis keamanan kode; pipeline **GAGAL** otomatis jika quality gate tidak lulus)
-  - [ ] Stage 5: `Archive Artifact` (simpan hasil build)
-- [ ] Setiap stage wajib memiliki blok `post { failure { ... } }` untuk penanganan error
-- [ ] Konfigurasi SonarQube (`sonar-project.properties`) & Quality Gate:
+- [x] Buat `Jenkinsfile` declarative pipeline dengan minimal **5 stage berurutan**:
+  - [x] Stage 1: `Checkout` (clone repo)
+  - [x] Stage 2: `Build` (install dependensi & compile)
+  - [x] Stage 3: `Unit Test` (jalankan test suite; pipeline **GAGAL** otomatis jika coverage < 70%)
+  - [x] Stage 4: `SAST via SonarQube` (analisis keamanan kode; pipeline **GAGAL** otomatis jika quality gate tidak lulus)
+  - [x] Stage 5: `Archive Artifact` (simpan hasil build)
+- [x] Setiap stage memiliki blok `post { failure { ... } }` untuk penanganan error
+- [x] Tambahkan konfigurasi scanner SonarQube (`sonar-project.properties`); aturan Quality Gate perlu disetel pada server SonarQube:
   - [ ] 0 bug baru kategori `BLOCKER` / `CRITICAL`
   - [ ] Code coverage ≥ 70%
   - [ ] Duplikasi kode < 15%
@@ -129,9 +129,9 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 ### d) Continuous Deployment dengan Jenkins (Pertemuan 9–10)
 
 - [x] Aplikasi menyediakan endpoint `GET /health` → HTTP 200 `{"status":"healthy"}` (`app/routes/observability.js`)
-- [ ] Perluas `Jenkinsfile` setelah stage SAST berhasil:
-  - [ ] Stage `Deploy Staging`: eksekusi `ansible-playbook deploy.yml -i inventory/staging` secara otomatis
-  - [ ] Stage `Health Check Staging`: HTTP GET ke `/health` staging; **GAGAL** otomatis jika bukan HTTP 200 setelah **3 percobaan** dengan jeda **30 detik**
+- [x] Perluas `Jenkinsfile` setelah stage SAST berhasil:
+  - [x] Stage `Deploy Staging`: eksekusi `ansible-playbook deploy.yml` ke host staging dari variabel Jenkins `STAGING_HOST`
+  - [x] Stage `Health Check Staging`: HTTP GET ke `/health` staging; **GAGAL** otomatis jika bukan HTTP 200 setelah **3 percobaan** dengan jeda **30 detik**
 - [ ] Tambahkan **Production Gate** menggunakan `input` step Jenkins (menunggu approval manual dosen / PIC sebelum deploy ke production)
 - [ ] Tambahkan stage `Deploy Production` & health check production
 - [ ] Implementasikan **rollback otomatis** ke versi sebelumnya jika deploy production / health check gagal (sertakan stage `rollback` di `Jenkinsfile`)
@@ -143,7 +143,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 - [x] `docker/Dockerfile` menggunakan multi-stage build (`builder` → `production`) dengan base image minimal (`node:22-alpine`)
 - [x] Image production dijalankan sebagai non-root (`USER node`) dan tidak mengandung `devDependencies` (`npm ci --omit=dev`) maupun `.env*` (`.dockerignore`)
 - [x] `HEALTHCHECK` sudah ada di `docker/Dockerfile` (`--interval=30s --timeout=5s --start-period=10s --retries=3`)
-- [ ] Verifikasi & dokumentasikan ukuran image `production` lebih kecil dari image `builder` *(lihat Catatan Teknis #1)*
+- [ ] Verifikasi ukuran image belum dapat dijalankan karena akses Docker daemon ditolak; prosedur dan perintah dicatat di `docs/devops-pipeline.md` *(lihat Catatan Teknis #1)*
 - [ ] Tinjau penyalinan `app/` mentah di stage `production` agar sesuai aturan *"tidak mengandung source code lengkap"* (atau siapkan bundling/penjelasan teknis saat presentasi) *(lihat Catatan Teknis #2)*
 - [ ] Perluas `docker-compose.yml` menjadi minimal **4 service** wajib:
   - [x] `app` (aplikasi utama)
@@ -155,7 +155,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
   - [ ] `restart: unless-stopped` *(sudah di `app` & `db`)*
   - [x] Named `networks` (`ecommerce-net`)
   - [x] Named `volumes` (`postgres_data` — tambah volume untuk Prometheus/Grafana/ELK sesuai kebutuhan)
-- [ ] Pastikan tidak ada credential plaintext di `docker-compose.yml` *(pindahkan ke `.env` / Vault — lihat Catatan Teknis #3)*
+- [x] Compose membaca password dari `${DB_PASSWORD}` (fallback hanya untuk demo lokal); `.env` diabaikan Git *(lihat Catatan Teknis #3)*
 - [ ] Verifikasi `docker compose up -d` berjalan hingga **semua service `healthy`** tanpa intervensi manual
 
 ---
