@@ -10,11 +10,12 @@ const logger = require('./config/logger');
 
 function createApp() {
   const app = express();
+  app.disable('x-powered-by');
 
   // TODO: VULN-5 - DAST/Security Misconfiguration: Security headers (Helmet) intentionally omitted and X-Powered-By left enabled.
 
   // TODO: VULN-5 - DAST/Security Misconfiguration: Wildcard CORS allows requests from any origin.
-  app.use(cors({ origin: '*' }));
+  app.use(cors({ origin: process.env.ALLOWED_ORIGIN || 'http://localhost:3000' }));
 
   app.use(express.json());
   app.use(requestLogger);

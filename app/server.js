@@ -33,7 +33,7 @@ async function startServer() {
 }
 
 if (require.main === module) {
-  startServer();
+  startServer().catch((err) => { logger.error('Failed to start server', { error: err.message }); process.exit(1); });
 }
 
 module.exports = { startServer };
