@@ -23,7 +23,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | --- | --- | :---: | --- |
 | **Umum** | Kelompok, aplikasi objek, integrasi end-to-end | 🟡 Berjalan | Aplikasi target dan beberapa komponen CI/CD serta ELK tersedia di repo; integrasi runtime end-to-end belum dibuktikan |
 | **a** | Repository & Version Control (Git / GitHub / GitFlow) | 🟡 Berjalan | Repo, `main`, `develop`, `docs/`, `.gitignore`, `README.md` ada; branch protection, `feature/*`, `hotfix/*`, commit anggota, dan verifikasi publik belum |
-| **b** | Continuous Integration (Jenkins & SonarQube) | 🟡 Berjalan | `Jenkinsfile`, coverage gate, konfigurasi scanner, dan archive artifact tersedia; konfigurasi Quality Gate di server, webhook, notifikasi, dan bukti scan belum diverifikasi |
+| **b** | Continuous Integration (Jenkins & SonarQube) | 🟡 Berjalan | `Jenkinsfile` berisi CI, trigger GitHub, dan email opsional; scanner serta coverage exclusions tersedia. Quality Gate, webhook, SMTP/penerima, dan bukti scan server belum diverifikasi |
 | **c** | Configuration Management (Ansible) | 🟡 Berjalan | `deploy.yml`, koleksi `community.docker`, dan `secrets.yml` terenkripsi tersedia; provisioning, inventory, pemisahan variabel environment, integrasi Vault ke deploy, dan uji idempotency belum lengkap |
 | **d** | Continuous Deployment (Jenkins CD & Rollback) | 🟡 Berjalan | Stage deploy dan health check staging tersedia; production gate dan rollback belum |
 | **e** | Kontainerisasi & Orkestrasi (Docker & Compose) | 🟡 Berjalan | Compose mendefinisikan 6 service (`app`, `db`, dan 4 komponen ELK); Nginx/Prometheus belum ada dan health check belum tersedia di semua service |
@@ -89,7 +89,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 ### b) Continuous Integration dengan Jenkins (Pertemuan 4–6)
 
-- [x] Unit & integration test suite siap dan coverage ≥ 70% (`jest.config.js` threshold 70%; hasil run terakhir: 7 suites / 31 tests passed — Stmts `86.88%`, Branch `75.4%`, Funcs `89.36%`, Lines `87.6%`)
+- [x] Unit & integration test suite siap dan coverage ≥ 70% (`jest.config.js` threshold 70%; hasil run 2027-01-01: 7 suites / 31 tests passed — Stmts `86.61%`, Branch `75.38%`, Funcs `89.36%`, Lines `87.29%`)
 - [x] Buat `Jenkinsfile` declarative pipeline dengan minimal **5 stage berurutan**:
   - [x] Stage 1: `Checkout` (clone repo)
   - [x] Stage 2: `Build` (install dependensi & compile)
@@ -103,10 +103,10 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
   - [ ] Duplikasi kode < 15%
 - [ ] Simpan screenshot hasil analisis SonarQube untuk laporan
 - [ ] Demonstrasikan pipeline berhenti otomatis saat Quality Gate gagal
-- [ ] Aktifkan GitHub webhook agar pipeline otomatis ter-trigger saat:
+- [ ] Aktifkan GitHub webhook agar pipeline otomatis ter-trigger saat *(Jenkinsfile kini mendeklarasikan `githubPush()`, tetapi webhook dan Multibranch Pipeline belum diverifikasi)*:
   - [ ] Push ke branch `develop`
   - [ ] Pull Request ke branch `main` dibuat
-- [ ] Konfigurasi notifikasi hasil build (berhasil/gagal) ke email dosen atau Slack/Discord kelompok (+ dokumentasikan konfigurasinya di laporan)
+- [ ] Konfigurasi notifikasi hasil build (berhasil/gagal) ke email dosen atau Slack/Discord kelompok (+ dokumentasikan konfigurasinya di laporan) *(email opsional tersedia lewat `BUILD_NOTIFY_TO`; SMTP dan alamat penerima belum dikonfigurasi)*
 - [ ] Pastikan riwayat build dan log dapat dilihat di Jenkins dashboard
 
 ---
@@ -223,7 +223,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | `VULN-2` | SAST / Hardcoded Secret | `app/routes/auth.js` | [ ] Tercatat | [ ] Load `process.env.JWT_SECRET` / Vault | 🔴 Belum diremediasi |
 | `VULN-3` | SAST / Weak Cryptography | `app/utils/crypto.js`, `app/config/db.js`, `docker/init.sql` | [ ] Tercatat | [ ] Migrasi ke `bcrypt`/`argon2` | 🔴 Belum diremediasi |
 | `VULN-4` | DAST / Stored XSS | `app/routes/products.js`, `frontend/src/components/ProductCard.jsx` | [ ] Tercatat | [ ] Sanitasi input & render JSX aman (hapus `dangerouslySetInnerHTML`) | 🔴 Belum diremediasi |
-| `VULN-5` | DAST / Misconfig & Broken Access Control | `app/app.js`, `app/routes/admin.js`, `frontend/src/api.js` | [ ] Tercatat | [ ] `helmet`, batasi CORS, JWT + cek `role === 'admin'`, kirim header `Authorization` | 🔴 Belum diremediasi |
+| `VULN-5` | DAST / Misconfig & Broken Access Control | `app/app.js`, `app/routes/admin.js`, `frontend/src/api.js` | [ ] Tercatat | [ ] Helmet & akses admin; [x] CORS dibatasi via `ALLOWED_ORIGIN`; [x] header `X-Powered-By` dinonaktifkan; [ ] JWT/role admin dan Authorization header | 🟡 Remediasi sebagian |
 
 ---
 

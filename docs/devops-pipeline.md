@@ -1,10 +1,27 @@
 # Jenkins CI/CD dan verifikasi Docker
 
-## Jenkins CI
+## Jenkins CI and SonarQube Quality Gate
 
-Jenkins job harus menggunakan **Pipeline script from SCM** dan menunjuk ke `Jenkinsfile` pada branch `develop`. Agent memerlukan Node.js 22, npm, SonarScanner CLI, Ansible, `community.docker`, `curl`, dan plugin Jenkins SonarQube Scanner serta SSH Agent.
+Gunakan **Multibranch Pipeline** dari SCM agar Jenkins dapat membangun push ke `develop` dan Pull Request menuju `main`. Aktifkan penemuan branch dan Pull Request dari origin melalui GitHub Branch Source, lalu buat webhook repository ke `https://<jenkins-url>/github-webhook/` untuk event `push` dan `pull_request`. Jenkinsfile juga memakai trigger `githubPush()` untuk job branch biasa.
 
-Tambahkan server SonarQube dengan nama konfigurasi Jenkins `SonarQube`. Buat webhook SonarQube ke `https://<jenkins-url>/sonarqube-webhook/`; `waitForQualityGate` menggunakannya agar pipeline berhenti saat gate gagal. Atur quality gate proyek `shopsec-ecommerce` dengan kondisi coverage pada kode baru minimal 70%, duplikasi kode baru maksimal 15%, dan tidak ada issue baru severity Blocker atau Critical. File `sonar-project.properties` mengirim source, test, serta laporan coverage Jest.
+Agent memerlukan Node.js 22, npm, SonarScanner CLI, Ansible, `community.docker`, `curl`, serta plugin Jenkins SonarQube Scanner, GitHub, SSH Agent, Credentials Binding, dan Email Extension.
+
+Tambahkan server SonarQube dengan nama konfigurasi Jenkins `SonarQube`. Di SonarQube, buat Quality Gate `ShopSec UAS`, tetapkan sebagai gate proyek `shopsec-ecommerce`, lalu tambahkan kondisi:
+
+| Cakupan | Metrik | Gagal jika |
+| --- | --- | --- |
+| New Code | New Blocker Issues | lebih dari 0 |
+| New Code | New Critical Issues | lebih dari 0 |
+| Overall Code | Coverage | kurang dari 70% |
+| Overall Code | Duplicated Lines (%) | mencapai 15% atau lebih |
+
+Ketentuan PDF menyebut nol bug baru Blocker/Critical, coverage minimal 70%, dan duplikasi di bawah 15%. Kondisi severity di atas dibuat pada issue baru; gate coverage dan duplikasi berlaku untuk keseluruhan kode. Jika UI SonarQube hanya menyediakan operator `greater than` untuk duplikasi, gunakan batas 14.99 agar nilai 15% gagal.
+
+Di proyek SonarQube, tambahkan webhook ke `https://<jenkins-url>/sonarqube-webhook/`. `waitForQualityGate abortPipeline: true` di Jenkins akan menggagalkan pipeline jika gate merah. Pastikan Jenkins global SonarQube server memakai nama `SonarQube` dan token/credential valid.
+
+`sonar-project.properties` memindai `app` dan `frontend/src`, tetapi Jest saat ini hanya menghasilkan coverage untuk backend `app/**/*.js`. Properti `sonar.coverage.exclusions` mengecualikan `frontend/src/**` dan `app/server.js` dari metrik coverage sambil tetap menganalisis source tersebut untuk temuan SAST. Jest sendiri tetap memaksa minimal 70% coverage global untuk cakupan backend.
+
+Pipeline menyediakan email hasil build jika variabel job `BUILD_NOTIFY_TO` terisi. Konfigurasikan SMTP pada Jenkins global dan isi variabel itu dengan alamat penerima. Jika variabel kosong, tahap build tidak mengirim email.
 
 Pipeline menjalankan Checkout, Build, Unit Test, SAST SonarQube, dan Archive Artifact berurutan. Ambang coverage 70% juga dipaksakan Jest melalui `jest.config.js`. Stage deploy hanya berjalan pada branch `develop` jika variabel Jenkins `STAGING_HOST` terisi. Simpan private key sebagai Jenkins credential ID `staging-ssh-key` dan password database sebagai secret text credential ID `staging-db-password`. Atur variabel Jenkins `STAGING_USER` (default `deploy`). User SSH harus memiliki hak sudo tanpa prompt untuk playbook, dan host harus punya Git, Docker Engine, serta plugin Compose. URL repo harus dapat diakses host tersebut.
 
