@@ -99,7 +99,7 @@ Jest enforces a 70% minimum for branches, functions, lines, and statements. The 
 
 ## Jenkins CI/CD
 
-The declarative `Jenkinsfile` defines Checkout, Build, Unit Test, SonarQube, and Archive Artifact stages. On branch `develop`, it also runs the staging deployment and health check when `STAGING_HOST` is configured. The staging health probe makes up to three attempts with 30-second waits between failures.
+The declarative `Jenkinsfile` defines Checkout, Build, Unit Test, SonarQube, and Archive Artifact stages. On branch `develop`, it also runs the staging deployment and health check when `STAGING_HOST` is configured. The staging health probe makes up to three attempts with 30-second waits between failures. An optional email notification runs when `BUILD_NOTIFY_TO` and Jenkins SMTP settings are configured.
 
 Jenkins needs Node.js/npm, SonarScanner, Ansible, `curl`, the `community.docker` collection, and the Jenkins SonarQube Scanner, SSH Agent, and Credentials Binding plugins. The SonarQube server, Quality Gate rules, and webhook must also be configured in Jenkins/SonarQube for the gate to run. See [Jenkins and deployment setup](docs/devops-pipeline.md).
 
