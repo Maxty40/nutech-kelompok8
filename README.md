@@ -1,49 +1,111 @@
 # ShopSec — E-Commerce DevSecOps Capstone Project
 
-Target **Web E-Commerce** application (Option A) built with Node.js (Express), PostgreSQL (with in-memory mock fallback), Prometheus metrics, ELK-ready JSON logs, and a controlled set of security vulnerabilities (`VULN-1` to `VULN-5`) for SAST/DAST scanning and staged remediation.
+ShopSec is a small e-commerce application built with React and Vite, Node.js and Express, and PostgreSQL. The repository also contains a Jenkins CI pipeline, a staging deployment playbook, and an ELK logging stack. The application exposes Prometheus-format metrics, but Prometheus and Grafana are not deployed by the current Compose configuration.
 
-> **Disclaimer:** This repository intentionally contains security vulnerabilities marked with `// TODO: VULN-X` for educational DevSecOps testing (SonarQube, Trivy, OWASP ZAP). Do not deploy this baseline version to production.
+> **Security exercise:** The application intentionally retains controlled vulnerabilities (`VULN-1` to `VULN-5`) for baseline security assessment. It is not suitable for production deployment in its current state. See [ADR 002](docs/adr/002-controlled-vulnerabilities.md).
 
-## Architecture Overview
+## Current Architecture
 
 ```text
-Browser / OWASP ZAP
-        |
-        v
-Express API + Frontend (Port 3000)
-  ├── GET  /health                  (Docker HEALTHCHECK & CI/CD probe)
-  ├── GET  /metrics                 (Prometheus via prom-client)
-  ├── POST /api/login               (Auth + JWT - VULN-2, VULN-3)
-  ├── GET  /api/products?search=... (Catalog & Search - VULN-1)
-  ├── GET  /api/products/:id        (Product Detail + Reviews)
-  ├── POST /api/products/:id/reviews(Submit Review - VULN-4)
-  └── GET  /api/admin/users         (User List - VULN-5)
-        |
-        +---> PostgreSQL 16 (docker-compose)
-        +---> In-Memory Mock Data (automatic fallback when DB is unavailable)
+Browser
+  |
+  +--> ShopSec app: Express API + built React frontend (port 3000)
+  |      +--> PostgreSQL 16
+  |      +--> GET /health
+  |      +--> GET /metrics (Prometheus exposition endpoint)
+  |
+  +--> Kibana UI (port 5601)
+
+Docker stdout logs from labeled app container
+  --> Filebeat autodiscover --> Logstash (Beats port 5044)
+  --> Elasticsearch (port 9200) --> Kibana
 ```
 
-See [docs/architecture.md](docs/architecture.md) and [docs/adr/](docs/adr/) for detailed design notes.
+The Compose file currently defines six services: `app`, `db`, `elasticsearch`, `logstash`, `kibana`, and `filebeat`. Nginx, Prometheus, Grafana, Alertmanager, and production deployment/rollback stages are not currently configured. Only `app`, `db`, and Elasticsearch have Compose health checks; runtime health of the stack has not been confirmed in this repository.
+
+See [architecture details](docs/architecture.md), [ADRs](docs/adr/), and [current progress](PROGRESS.md).
 
 ## Repository Structure
 
 ```text
 .
-├── app/                 # Backend (Express) & Frontend (HTML/CSS/JS)
-├── tests/
-│   ├── unit/            # Unit tests (crypto, logger, db fallback)
-│   └── integration/     # API & observability tests (Supertest)
-├── docker/              # Multi-stage Dockerfile & init.sql
-├── docs/                # architecture.md & adr/
-├── monitoring/          # Prometheus/Grafana/ELK configs (.gitkeep)
-├── policy/              # Security policy-as-code (.gitkeep)
-├── k8s/                 # Kubernetes manifests (.gitkeep)
-├── terraform/           # Terraform IaC (.gitkeep)
-├── docker-compose.yml   # Local stack (app + postgres)
-└── jest.config.js       # Test & coverage config (>= 70%)
+├── app/                         # Express API, metrics, and JSON logging
+├── frontend/                    # React/Vite app, built into frontend/dist
+├── tests/                       # Jest unit and integration tests
+├── docker/                      # Multi-stage Dockerfile and database seed SQL
+├── monitoring/elk/
+│   ├── filebeat/filebeat.yml    # Docker autodiscover and Logstash output
+│   └── logstash/pipeline/       # JSON/Grok parsing and Elasticsearch indexes
+├── docs/                        # Architecture, ADRs, and pipeline notes
+├── scripts/smoke-test.sh        # /health probe with retries
+├── Jenkinsfile                  # CI, SonarQube gate, and conditional staging deploy
+├── deploy.yml                   # Ansible staging deployment playbook
+├── requirements.yml             # Ansible collection requirements
+├── secrets.yml                  # Ansible Vault encrypted file
+├── sonar-project.properties     # SonarScanner project settings
+└── docker-compose.yml           # App, database, and ELK services
 ```
 
-## Demo Credentials
+## Run Locally with Node.js
+
+Requirements: Node.js 20 or later and npm.
+
+```bash
+npm ci
+npm --prefix frontend ci
+npm run frontend:build
+npm start
+```
+
+Open <http://localhost:3000>. If PostgreSQL is not configured or available, the app uses its in-memory fallback data.
+
+For frontend hot reload, run `npm run dev` for the backend and `npm run frontend:dev` in separate terminals. Open <http://localhost:5173>; Vite proxies API, health, and metrics requests to port 3000.
+
+## Run with Docker Compose
+
+Compose requires `DB_PASSWORD` and `KIBANA_ENCRYPTION_KEY`. Create an ignored local `.env` from the example, then replace both placeholders with local values. Generate a Kibana key with `openssl rand -base64 32`.
+
+```bash
+cp .env.example .env
+# Edit .env and set DB_PASSWORD and KIBANA_ENCRYPTION_KEY.
+docker compose up --build -d
+docker compose ps
+```
+
+Available endpoints:
+
+- ShopSec UI and API: <http://localhost:3000>
+- Health probe: <http://localhost:3000/health>
+- Application metrics: <http://localhost:3000/metrics>
+- Kibana: <http://localhost:5601>
+- Elasticsearch: <http://localhost:9200>
+- Logstash Beats input: port `5044`
+
+The current Compose file has health checks for the app, database, and Elasticsearch. Check `docker compose ps` for their status; health checks are not yet defined for Logstash, Kibana, or Filebeat.
+
+Stop the stack and retain named-volume data with:
+
+```bash
+docker compose down
+```
+
+## Tests and Coverage
+
+```bash
+npm test -- --coverage
+```
+
+Jest enforces a 70% minimum for branches, functions, lines, and statements. The Jenkins `Unit Test` stage runs the same coverage check.
+
+## Jenkins CI/CD
+
+The declarative `Jenkinsfile` defines Checkout, Build, Unit Test, SonarQube, and Archive Artifact stages. On branch `develop`, it also runs the staging deployment and health check when `STAGING_HOST` is configured. The staging health probe makes up to three attempts with 30-second waits between failures.
+
+Jenkins needs Node.js/npm, SonarScanner, Ansible, `curl`, the `community.docker` collection, and the Jenkins SonarQube Scanner, SSH Agent, and Credentials Binding plugins. The SonarQube server, Quality Gate rules, and webhook must also be configured in Jenkins/SonarQube for the gate to run. See [Jenkins and deployment setup](docs/devops-pipeline.md).
+
+The encrypted `secrets.yml` is present, but the current `deploy.yml` still receives the staging database password from a Jenkins credential and does not load the Vault file. Vault integration and Ansible inventory/provisioning are incomplete.
+
+## Demo Accounts
 
 | Username | Password | Role |
 | --- | --- | --- |
@@ -51,44 +113,13 @@ See [docs/architecture.md](docs/architecture.md) and [docs/adr/](docs/adr/) for 
 | `alice` | `alice123` | `customer` |
 | `bob` | `bob123` | `customer` |
 
-## Getting Started (Local Node.js)
+These are seeded demo credentials for the controlled security exercise. Do not reuse them outside the local project environment.
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Run the app (automatically uses in-memory mock data if PostgreSQL is not configured):
-   ```bash
-   npm start
-   ```
-   Open [http://localhost:3000](http://localhost:3000).
-3. Optional: copy `.env.example` to `.env` to point at an existing PostgreSQL instance.
+## Remaining Work
 
-## Running Tests & Coverage
-
-```bash
-npm test -- --coverage
-```
-
-Minimum enforced coverage threshold in `jest.config.js`: **70%** for `branches`, `functions`, `lines`, and `statements`.
-
-## Running with Docker Compose
-
-```bash
-docker compose up --build -d
-docker compose ps
-```
-
-Check health and metrics:
-- App UI: `http://localhost:3000`
-- Healthcheck: `http://localhost:3000/health`
-- Prometheus Metrics: `http://localhost:3000/metrics`
-
-Stop services:
-```bash
-docker compose down -v
-```
-
-## Note on GitLeaks Pre-Commit Hook
-
-As planned for the baseline security assessment, **no GitLeaks pre-commit hook** is installed locally yet so the initial vulnerable baseline (`VULN-1` to `VULN-5`) can be committed and scanned by the Security team first.
+- Configure and capture real SonarQube Quality Gate results.
+- Integrate Ansible Vault into staging deployment and add inventory/provisioning.
+- Add Nginx and Prometheus; complete Grafana, alerts, dashboards, and runtime verification.
+- Add Kibana dashboard/alert and verify data ingestion into Elasticsearch.
+- Add production approval, deployment, health check, and rollback stages.
+- Complete security remediation evidence and project report/presentation.
