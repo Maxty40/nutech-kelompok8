@@ -90,14 +90,14 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 ### b) Continuous Integration dengan Jenkins (Pertemuan 4–6)
 
 - [x] Unit & integration test suite siap dan coverage ≥ 70% (`jest.config.js` threshold 70%; hasil run terakhir: 7 suites / 31 tests passed — Stmts `86.88%`, Branch `75.4%`, Funcs `89.36%`, Lines `87.6%`)
-- [ ] Buat `Jenkinsfile` declarative pipeline dengan minimal **5 stage berurutan**:
-  - [ ] Stage 1: `Checkout` (clone repo)
-  - [ ] Stage 2: `Build` (install dependensi & compile)
-  - [ ] Stage 3: `Unit Test` (jalankan test suite; pipeline **GAGAL** otomatis jika coverage < 70%)
-  - [ ] Stage 4: `SAST via SonarQube` (analisis keamanan kode; pipeline **GAGAL** otomatis jika quality gate tidak lulus)
-  - [ ] Stage 5: `Archive Artifact` (simpan hasil build)
-- [ ] Setiap stage wajib memiliki blok `post { failure { ... } }` untuk penanganan error
-- [ ] Konfigurasi SonarQube (`sonar-project.properties`) & Quality Gate:
+- [x] Buat `Jenkinsfile` declarative pipeline dengan minimal **5 stage berurutan**:
+  - [x] Stage 1: `Checkout` (clone repo)
+  - [x] Stage 2: `Build` (install dependensi & compile)
+  - [x] Stage 3: `Unit Test` (jalankan test suite; pipeline **GAGAL** otomatis jika coverage < 70%)
+  - [x] Stage 4: `SAST via SonarQube` (analisis keamanan kode; pipeline **GAGAL** otomatis jika quality gate tidak lulus)
+  - [x] Stage 5: `Archive Artifact` (simpan hasil build)
+- [x] Setiap stage memiliki blok `post { failure { ... } }` untuk penanganan error
+- [x] Tambahkan konfigurasi scanner SonarQube (`sonar-project.properties`); aturan Quality Gate perlu disetel pada server SonarQube:
   - [ ] 0 bug baru kategori `BLOCKER` / `CRITICAL`
   - [ ] Code coverage ≥ 70%
   - [ ] Duplikasi kode < 15%
@@ -130,9 +130,9 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 ### d) Continuous Deployment dengan Jenkins (Pertemuan 9–10)
 
 - [x] Aplikasi menyediakan endpoint `GET /health` → HTTP 200 `{"status":"healthy"}` (`app/routes/observability.js`)
-- [ ] Perluas `Jenkinsfile` setelah stage SAST berhasil:
-  - [ ] Stage `Deploy Staging`: eksekusi `ansible-playbook deploy.yml -i inventory/staging` secara otomatis
-  - [ ] Stage `Health Check Staging`: HTTP GET ke `/health` staging; **GAGAL** otomatis jika bukan HTTP 200 setelah **3 percobaan** dengan jeda **30 detik**
+- [x] Perluas `Jenkinsfile` setelah stage SAST berhasil:
+  - [x] Stage `Deploy Staging`: eksekusi `ansible-playbook deploy.yml` ke host staging dari variabel Jenkins `STAGING_HOST`
+  - [x] Stage `Health Check Staging`: HTTP GET ke `/health` staging; **GAGAL** otomatis jika bukan HTTP 200 setelah **3 percobaan** dengan jeda **30 detik**
 - [ ] Tambahkan **Production Gate** menggunakan `input` step Jenkins (menunggu approval manual dosen / PIC sebelum deploy ke production)
 - [ ] Tambahkan stage `Deploy Production` & health check production
 - [ ] Implementasikan **rollback otomatis** ke versi sebelumnya jika deploy production / health check gagal (sertakan stage `rollback` di `Jenkinsfile`)
@@ -144,7 +144,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 - [x] `docker/Dockerfile` menggunakan multi-stage build (`builder` → `production`) dengan base image minimal (`node:22-alpine`)
 - [x] Image production dijalankan sebagai non-root (`USER node`) dan tidak mengandung `devDependencies` (`npm ci --omit=dev`) maupun `.env*` (`.dockerignore`)
 - [x] `HEALTHCHECK` sudah ada di `docker/Dockerfile` (`--interval=30s --timeout=5s --start-period=10s --retries=3`)
-- [ ] Verifikasi & dokumentasikan ukuran image `production` lebih kecil dari image `builder` *(lihat Catatan Teknis #1)*
+- [ ] Verifikasi ukuran image belum dapat dijalankan karena akses Docker daemon ditolak; prosedur dan perintah dicatat di `docs/devops-pipeline.md` *(lihat Catatan Teknis #1)*
 - [ ] Tinjau penyalinan `app/` mentah di stage `production` agar sesuai aturan *"tidak mengandung source code lengkap"* (atau siapkan bundling/penjelasan teknis saat presentasi) *(lihat Catatan Teknis #2)*
 - [ ] Lengkapi service wajib pada `docker-compose.yml` *(saat ini ada 6 service, tetapi Nginx dan Prometheus belum tersedia)*:
   - [x] `app` (aplikasi utama)
@@ -222,8 +222,8 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | `VULN-1` | SAST / SQL Injection | `app/routes/products.js`, `app/config/db.js` | [ ] Tercatat | [ ] Parameterized query (`$1`, `$2`) | 🔴 Belum diremediasi |
 | `VULN-2` | SAST / Hardcoded Secret | `app/routes/auth.js` | [ ] Tercatat | [ ] Load `process.env.JWT_SECRET` / Vault | 🔴 Belum diremediasi |
 | `VULN-3` | SAST / Weak Cryptography | `app/utils/crypto.js`, `app/config/db.js`, `docker/init.sql` | [ ] Tercatat | [ ] Migrasi ke `bcrypt`/`argon2` | 🔴 Belum diremediasi |
-| `VULN-4` | DAST / Stored XSS | `app/routes/products.js`, `app/public/script.js` | [ ] Tercatat | [ ] Sanitasi input & escape HTML / `textContent` | 🔴 Belum diremediasi |
-| `VULN-5` | DAST / Misconfig & Broken Access Control | `app/app.js`, `app/routes/admin.js` | [ ] Tercatat | [ ] `helmet`, batasi CORS, JWT + cek `role === 'admin'` | 🔴 Belum diremediasi |
+| `VULN-4` | DAST / Stored XSS | `app/routes/products.js`, `frontend/src/components/ProductCard.jsx` | [ ] Tercatat | [ ] Sanitasi input & render JSX aman (hapus `dangerouslySetInnerHTML`) | 🔴 Belum diremediasi |
+| `VULN-5` | DAST / Misconfig & Broken Access Control | `app/app.js`, `app/routes/admin.js`, `frontend/src/api.js` | [ ] Tercatat | [ ] `helmet`, batasi CORS, JWT + cek `role === 'admin'`, kirim header `Authorization` | 🔴 Belum diremediasi |
 
 ---
 
