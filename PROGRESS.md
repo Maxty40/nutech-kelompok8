@@ -91,7 +91,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 ### b) Continuous Integration dengan Jenkins (Pertemuan 4–6)
 
-- [ ] Unit & integration test suite siap dan coverage ≥ 70% (`jest.config.js` threshold 70%; run terkini di `develop`: 5/7 suites dan 29/31 tests passed; dua test lama gagal karena masih mengharapkan hash MD5 deterministik dan wildcard CORS. Coverage terukur: Stmts `86.61%`, Branch `75.38%`, Funcs `89.36%`, Lines `87.29%`)
+- [x] Unit & integration test suite siap dan coverage ≥ 70% (`jest.config.js` threshold 70%; hasil run 2027-01-01: 7 suites / 31 tests passed — Stmts `86.61%`, Branch `75.38%`, Funcs `89.36%`, Lines `87.29%`)
 - [x] Buat `Jenkinsfile` declarative pipeline dengan minimal **5 stage berurutan**:
   - [x] Stage 1: `Checkout` (clone repo)
   - [x] Stage 2: `Build` (install dependensi & compile)
@@ -105,10 +105,10 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
   - [ ] Duplikasi kode < 15%
 - [ ] Simpan screenshot hasil analisis SonarQube untuk laporan
 - [ ] Demonstrasikan pipeline berhenti otomatis saat Quality Gate gagal
-- [ ] Aktifkan GitHub webhook agar pipeline otomatis ter-trigger saat:
+- [ ] Aktifkan GitHub webhook agar pipeline otomatis ter-trigger saat *(Jenkinsfile kini mendeklarasikan `githubPush()`, tetapi webhook dan Multibranch Pipeline belum diverifikasi)*:
   - [ ] Push ke branch `develop`
   - [ ] Pull Request ke branch `main` dibuat
-- [ ] Konfigurasi notifikasi hasil build (berhasil/gagal) ke email dosen atau Slack/Discord kelompok (+ dokumentasikan konfigurasinya di laporan)
+- [ ] Konfigurasi notifikasi hasil build (berhasil/gagal) ke email dosen atau Slack/Discord kelompok (+ dokumentasikan konfigurasinya di laporan) *(email opsional tersedia lewat `BUILD_NOTIFY_TO`; SMTP dan alamat penerima belum dikonfigurasi)*
 - [ ] Pastikan riwayat build dan log dapat dilihat di Jenkins dashboard
 
 ---

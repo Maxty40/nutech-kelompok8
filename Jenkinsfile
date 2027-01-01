@@ -6,6 +6,10 @@ pipeline {
     disableConcurrentBuilds()
   }
 
+  triggers {
+    githubPush()
+  }
+
   environment {
     REPOSITORY_URL = 'https://github.com/Maxty40/nutech-kelompok8.git'
   }
@@ -96,7 +100,33 @@ pipeline {
   }
 
   post {
-    failure { echo 'Pipeline ShopSec berakhir gagal.' }
-    success { echo 'Pipeline ShopSec selesai dengan sukses.' }
+    failure {
+      echo 'Pipeline ShopSec berakhir gagal.'
+      script {
+        if (env.BUILD_NOTIFY_TO?.trim()) {
+          catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
+            emailext(
+              to: env.BUILD_NOTIFY_TO,
+              subject: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+              body: "Build ${env.BUILD_URL} gagal. Periksa log Jenkins untuk detail."
+            )
+          }
+        }
+      }
+    }
+    success {
+      echo 'Pipeline ShopSec selesai dengan sukses.'
+      script {
+        if (env.BUILD_NOTIFY_TO?.trim()) {
+          catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
+            emailext(
+              to: env.BUILD_NOTIFY_TO,
+              subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+              body: "Build ${env.BUILD_URL} berhasil."
+            )
+          }
+        }
+      }
+    }
   }
 }

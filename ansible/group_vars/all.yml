@@ -1,0 +1,3 @@
+project_name: "nutech-kelompok8"
+compose_file: "../docker-compose.yml"
+docker_network: "ecommerce-net"

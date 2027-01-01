@@ -1,0 +1,44 @@
+---
+- name: Deploy application stack with Docker Compose (idempotent)
+  hosts: app_servers
+  become: false
+
+  tasks:
+    - name: Verify docker-compose.yml exists
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/{{ compose_file }}"
+      register: compose_stat
+
+    - name: Fail if docker-compose.yml is missing
+      ansible.builtin.fail:
+        msg: "docker-compose.yml not found at {{ playbook_dir }}/{{ compose_file }}"
+      when: not compose_stat.stat.exists
+
+    - name: Pull latest container images
+      ansible.builtin.command: "docker compose -f {{ compose_file }} pull"
+      args:
+        chdir: "{{ playbook_dir }}"
+      register: pull_result
+      changed_when: "'Downloaded' in pull_result.stderr or 'Pulled' in pull_result.stderr"
+
+    - name: Gracefully stop and remove old containers, then start updated stack
+      ansible.builtin.command: "docker compose -f {{ compose_file }} up -d --remove-orphans"
+      args:
+        chdir: "{{ playbook_dir }}"
+      register: up_result
+      changed_when: "'Started' in up_result.stderr or 'Recreated' in up_result.stderr or 'Created' in up_result.stderr"
+
+    - name: Check running services status
+      ansible.builtin.command: "docker compose -f {{ compose_file }} ps"
+      args:
+        chdir: "{{ playbook_dir }}"
+      register: ps_result
+      changed_when: false
+
+    - name: Display deployment status
+      ansible.builtin.debug:
+        msg:
+          - "Environment: {{ deploy_env }}"
+          - "App Version: {{ app_version }}"
+          - "DB Name: {{ db_name }}"
+          - "Status: {{ ps_result.stdout_lines }}"
