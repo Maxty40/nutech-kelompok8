@@ -1,0 +1,47 @@
+groups:
+  - name: ecommerce_alerts
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} down"
+          description: "Instance {{ $labels.instance }} (job {{ $labels.job }}) tidak merespons selama lebih dari 1 menit."
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU Usage pada {{ $labels.instance }}"
+          description: "Penggunaan CPU melebihi 80% selama 5 menit (nilai saat ini: {{ printf \"%.2f\" $value }}%)."
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Memory Usage pada {{ $labels.instance }}"
+          description: "Penggunaan memori melebihi 85% (nilai saat ini: {{ printf \"%.2f\" $value }}%)."
+
+      - alert: DiskSpaceCritical
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 < 15
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk Space Critical pada {{ $labels.instance }}"
+          description: "Sisa ruang disk kurang dari 15% (tersisa {{ printf \"%.2f\" $value }}%)."
+
+      - alert: HighHTTPErrorRate
+        expr: (sum(rate(http_errors_total{status_code=~"5.."}[2m])) / sum(rate(http_requests_total[2m]))) * 100 > 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High HTTP 5xx Error Rate"
+          description: "Persentase error HTTP 5xx melebihi 5% selama 2 menit terakhir."
