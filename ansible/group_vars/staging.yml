@@ -1,0 +1,4 @@
+deploy_env: "staging"
+app_port: 3000
+app_version: "develop"
+db_name: "ecommerce_staging"

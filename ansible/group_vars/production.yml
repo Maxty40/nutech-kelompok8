@@ -1,0 +1,4 @@
+deploy_env: "production"
+app_port: 3000
+app_version: "main"
+db_name: "ecommerce_prod"
