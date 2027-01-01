@@ -2,15 +2,16 @@
 
 Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
->**Terakhir diperbarui:** 2026-12-30
+>**Terakhir diperbarui:** 2027-01-01
 >**Repository:** `https://github.com/Maxty40/nutech-kelompok8`  
 
 **Aturan Branch:** 
 - `main` untuk kode yang sudah lulus uji dan final 
 - `develop` untuk kode yang ingin masuk ketahap testing/scanning
 - `feature/` untuk pengembangan perfitur 
+- `hotfix/` untuk penrubahan yang krusial/bug
 
-**Alur Branch:** `feature/` -> `develop` -> `main`
+**Alur Branch:** `feature/` atau `hotfix/` -> `develop` -> `main`
 
 **Aplikasi target:** ShopSec E-Commerce (React.js + Node.js / Express + PostgreSQL)
 
@@ -20,14 +21,14 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 | Kode | Komponen | Status | Kesiapan Saat Ini |
 | --- | --- | :---: | --- |
-| **Umum** | Kelompok, aplikasi objek, integrasi end-to-end | 🟡 Berjalan | Aplikasi target sudah siap; kelompok & integrasi belum lengkap |
+| **Umum** | Kelompok, aplikasi objek, integrasi end-to-end | 🟡 Berjalan | Aplikasi target dan beberapa komponen CI/CD serta ELK tersedia di repo; integrasi runtime end-to-end belum dibuktikan |
 | **a** | Repository & Version Control (Git / GitHub / GitFlow) | 🟡 Berjalan | Repo, `main`, `develop`, `docs/`, `.gitignore`, `README.md` ada; branch protection, `feature/*`, `hotfix/*`, commit anggota, dan verifikasi publik belum |
-| **b** | Continuous Integration (Jenkins & SonarQube) | 🟡 Berjalan | `Jenkinsfile`, coverage gate, konfigurasi scanner, archive artifact tersedia; setup server SonarQube/webhook, notifikasi, dan bukti scan menunggu konfigurasi Jenkins |
-| **c** | Configuration Management (Ansible) | 🔴 Belum | Playbook, inventory, `group_vars/`, `host_vars/`, Ansible Vault belum dibuat |
+| **b** | Continuous Integration (Jenkins & SonarQube) | 🟡 Berjalan | `Jenkinsfile`, coverage gate, konfigurasi scanner, dan archive artifact tersedia; konfigurasi Quality Gate di server, webhook, notifikasi, dan bukti scan belum diverifikasi |
+| **c** | Configuration Management (Ansible) | 🟡 Berjalan | `deploy.yml`, koleksi `community.docker`, dan `secrets.yml` terenkripsi tersedia; provisioning, inventory, pemisahan variabel environment, integrasi Vault ke deploy, dan uji idempotency belum lengkap |
 | **d** | Continuous Deployment (Jenkins CD & Rollback) | 🟡 Berjalan | Stage deploy dan health check staging tersedia; production gate dan rollback belum |
-| **e** | Kontainerisasi & Orkestrasi (Docker & Compose) | 🟡 Berjalan | Multi-stage `Dockerfile` + `HEALTHCHECK` ada; `docker-compose.yml` baru 2/4 service (`app`, `db`) |
+| **e** | Kontainerisasi & Orkestrasi (Docker & Compose) | 🟡 Berjalan | Compose mendefinisikan 6 service (`app`, `db`, dan 4 komponen ELK); Nginx/Prometheus belum ada dan health check belum tersedia di semua service |
 | **f** | Monitoring Infrastruktur & Keamanan (Prometheus & Grafana) | 🟡 Berjalan | Endpoint `GET /metrics` sudah siap; Prometheus config, exporters, alerts, Alertmanager, Grafana belum |
-| **g** | Manajemen Log (ELK Stack & Filebeat) | 🟡 Berjalan | Structured JSON log ke `stdout` sudah siap; stack ELK, `logstash.conf`, Filebeat, Kibana belum |
+| **g** | Manajemen Log (ELK Stack & Filebeat) | 🟡 Berjalan | Service Elasticsearch, Logstash, Kibana, Filebeat serta konfigurasi Logstash/Filebeat sudah ada; dashboard, alert Kibana, dan bukti runtime belum |
 | **Docs** | Laporan PDF (40%), Slide & Demo Live (40%), Q&A (20%) | UAS | 🔴 Belum | Bahan ADR & arsitektur awal ada; laporan, slide, dan simulasi demo belum |
 
 **Legenda:** `✅ Selesai` | `🟡 Berjalan / Sebagian` | `🔴 Belum Mulai`
@@ -40,14 +41,14 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 | No | Nama | NIM | Username GitHub | Komponen PIC | Commit Non-Merge (≥ 5) | Status |
 | :---: | --- | --- | --- | --- | :---: | :---: |
-| 1 | Dhiauddin Arfa | 0110225146 | Maxty40 | DevOps | 1 / 5 | 🔴 |
-| 2 | Yulia Fitri | 0110225050 | yuliafitry | DevOps | 0 / 5 | 🔴 |
-| 3 | Fabian Damar Setiawan | 0110225140 | FabianDamarSetiawan | Developer | 0 / 5 | 🔴 |
+| 1 | Dhiauddin Arfa | 0110225146 | Maxty40 | DevOps | 7 / 5 | 🟢 |
+| 2 | Yulia Fitri | 0110225050 | yuliafitry | DevOps | 1 / 5 | 🔴 |
+| 3 | Fabian Damar Setiawan | 0110225140 | FabianDamarSetiawan | Developer | 8 / 5 | 🟢 |
 | 4 | Zufar Muzhaffar A. N. | 0110225029 | Haaciih | Security | 0 / 5 | 🔴 |
-| 5 | M. Taufiq Ridho | 0110225031 | RidhoTI01 | Security | 0 / 5 | 🔴 |
+| 5 | M. Taufiq Ridho | 0110225031 | RidhoTI01 | Security | 1 / 5 | 🔴 |
 | 6 | Zihan Diva | 0110225069 | Zihandiva444 | QA & Docs | 0 / 5 | 🔴 |
-| 7 | Alya Dwi Cahyani | 0110225138 | alyaadwicahya524-lgtm  | QA & Docs | 0 / 5 | 🔴 |
-| 8 | Harits Qital | 0110225 | qitalhharis | Monitoring | 0 / 5 | 🔴 |
+| 7 | Alya Dwi Cahyani | 0110225138 | alyaadwicahya524-lgtm  | QA & Docs | 1 / 5 | 🔴 |
+| 8 | Harits Qital | 0110225 | qitalhharis | Monitoring | 2 / 5 | 🔴 |
 | 9 | Giza Reifan | 0110225029 | PanXLucifer | Monitoring | 0 / 5 | 🔴 |
 
 ---
@@ -112,8 +113,8 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 ### c) Configuration Management dengan Ansible (Pertemuan 7)
 
-- [ ] Buat playbook `provision.yml` (instal dependensi server target: Docker, Jenkins agent, Python, dsb.) — wajib **idempotent**
-- [ ] Buat playbook `deploy.yml` (pull image terbaru, stop container lama secara graceful, jalankan stack versi terbaru) — wajib **idempotent**
+- [ ] Buat playbook `provision.yml` (instal dependensi server target: Docker, Jenkins agent, Python, dsb.) — wajib **idempotent** *(belum ada)*
+- [ ] Buat playbook `deploy.yml` (pull image terbaru, stop container lama secara graceful, jalankan stack versi terbaru) — wajib **idempotent** *(playbook deploy sudah ada, tetapi belum memakai alur pull image/stop graceful yang diminta dan belum diuji idempotency)*
 - [ ] Buat struktur inventory terpisah: `inventory/staging` dan `inventory/production`
 - [ ] Gunakan `group_vars/` dan `host_vars/` untuk memisahkan environment staging & production
 - [ ] Definisikan variabel terpisah minimal:
@@ -121,7 +122,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
   - [ ] `app_version`
   - [ ] `db_name`
   - [ ] `deploy_env`
-- [ ] Simpan semua nilai sensitif (password, API key, token) menggunakan **Ansible Vault** (dilarang plaintext di repo)
+- [ ] Simpan semua nilai sensitif (password, API key, token) menggunakan **Ansible Vault** (dilarang plaintext di repo) *(file `secrets.yml` sudah terenkripsi, tetapi `deploy.yml` masih mengambil `DB_PASSWORD` dari Jenkins credential dan belum membaca Vault)*
 - [ ] Uji eksekusi ulang kedua playbook untuk membuktikan idempotency (berjalan ulang tanpa error)
 
 ---
@@ -145,17 +146,17 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 - [x] `HEALTHCHECK` sudah ada di `docker/Dockerfile` (`--interval=30s --timeout=5s --start-period=10s --retries=3`)
 - [ ] Verifikasi ukuran image belum dapat dijalankan karena akses Docker daemon ditolak; prosedur dan perintah dicatat di `docs/devops-pipeline.md` *(lihat Catatan Teknis #1)*
 - [ ] Tinjau penyalinan `app/` mentah di stage `production` agar sesuai aturan *"tidak mengandung source code lengkap"* (atau siapkan bundling/penjelasan teknis saat presentasi) *(lihat Catatan Teknis #2)*
-- [ ] Perluas `docker-compose.yml` menjadi minimal **4 service** wajib:
+- [ ] Lengkapi service wajib pada `docker-compose.yml` *(saat ini ada 6 service, tetapi Nginx dan Prometheus belum tersedia)*:
   - [x] `app` (aplikasi utama)
   - [x] `db` (PostgreSQL 16)
   - [ ] `nginx` (reverse proxy dengan `nginx.conf` kustom)
   - [ ] `prometheus` (monitoring)
 - [ ] Pastikan **setiap service** di `docker-compose.yml` memiliki:
-  - [ ] `healthcheck` (`interval`, `timeout`, `retries`) *(sudah di `app` & `db`)*
-  - [ ] `restart: unless-stopped` *(sudah di `app` & `db`)*
+  - [ ] `healthcheck` (`interval`, `timeout`, `retries`) *(sudah di `app`, `db`, dan Elasticsearch; Logstash, Kibana, Filebeat belum)*
+  - [x] `restart: unless-stopped` *(sudah di semua 6 service saat ini)*
   - [x] Named `networks` (`ecommerce-net`)
   - [x] Named `volumes` (`postgres_data` — tambah volume untuk Prometheus/Grafana/ELK sesuai kebutuhan)
-- [x] Compose membaca password dari `${DB_PASSWORD}` (fallback hanya untuk demo lokal); `.env` diabaikan Git *(lihat Catatan Teknis #3)*
+- [x] Compose membaca `DB_PASSWORD` dan `KIBANA_ENCRYPTION_KEY` dari environment; `.env` diabaikan Git *(lihat Catatan Teknis #3)*
 - [ ] Verifikasi `docker compose up -d` berjalan hingga **semua service `healthy`** tanpa intervensi manual
 
 ---
@@ -191,17 +192,17 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 ### g) Manajemen Log dengan ELK Stack (Pertemuan 14–15)
 
 - [x] Aplikasi mengeluarkan structured JSON log per baris ke `stdout` (`timestamp`, `level`, `message`, `method`, `url`, `statusCode`, `responseTime`)
-- [ ] Deploy stack ELK via Docker Compose:
-  - [ ] Elasticsearch (`discovery.type=single-node`)
-  - [ ] Logstash
-  - [ ] Kibana
-- [ ] Buat `logstash.conf` dengan 3 bagian wajib:
-  - [ ] `input`: baca dari Beats port `5044`
-  - [ ] `filter`: Grok pattern untuk Nginx access log (ekstrak IP, method, URL, status code, response time) **DAN** Docker container logs
-  - [ ] `output`: kirim ke Elasticsearch dengan indeks terpisah `nginx-logs-*` dan `app-logs-*`
+- [x] Definisikan service stack ELK di Docker Compose *(runtime belum diverifikasi)*:
+  - [x] Elasticsearch (`discovery.type=single-node`)
+  - [x] Logstash
+  - [x] Kibana
+- [x] Buat `logstash.conf` dengan 3 bagian wajib:
+  - [x] `input`: baca dari Beats port `5044`
+  - [x] `filter`: parsing JSON log container aplikasi dan Grok pola access log Nginx
+  - [x] `output`: kirim ke Elasticsearch dengan indeks terpisah `nginx-logs-*` dan `app-logs-*`
 - [ ] Verifikasi data masuk menggunakan `GET /_cat/indices`
-- [ ] Deploy Filebeat dengan konfigurasi **autodiscover** untuk semua running container
-- [ ] Tambahkan label `co.elastic.logs/enabled: 'true'` pada container yang dimonitor di `docker-compose.yml`
+- [x] Tambahkan konfigurasi Filebeat **autodiscover** untuk container berlabel *(runtime belum diverifikasi)*
+- [x] Tambahkan label `co.elastic.logs/enabled: 'true'` pada service app yang dimonitor di `docker-compose.yml`
 - [ ] Buat Kibana Dashboard dengan minimal **5 visualisasi**:
   - [ ] (1) Pie chart distribusi HTTP status code
   - [ ] (2) Line chart request per menit
@@ -251,7 +252,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 1. **Ukuran image Docker (`production` vs `builder`):** `docker/Dockerfile` sekarang sudah memiliki tahap build nyata (`frontend/` React + Vite di stage `builder` → hanya menyalin `frontend/dist` ke stage `production`). Tetap lakukan verifikasi ukuran image via `docker build --target builder` vs `docker build --target production` setelah build berjalan.
 2. **Aturan *"tidak boleh mengandung source code lengkap"* di image production:** Frontend di image `production` kini hanya berupa bundle statis ter-minify (`frontend/dist/`). Untuk backend Express (`app/`), siapkan penjelasan arsitektural bila ditanyakan saat presentasi (Node.js runtime tanpa kompilasi biner).
-3. **Credential plaintext:** `docker-compose.yml` masih menuliskan `POSTGRES_PASSWORD: ecommerce_password` dan `DB_PASSWORD: ecommerce_password` secara plaintext. Pindahkan ke variabel `${DB_PASSWORD}` dari `.env` (lokal) atau Ansible Vault (staging/prod). Pastikan juga `.env` tidak pernah ter-commit ke Git.
+3. **Credential:** `docker-compose.yml` membaca `DB_PASSWORD` dan `KIBANA_ENCRYPTION_KEY` dari environment, bukan nilai rahasia literal; `.env` diabaikan Git dan `.env.example` hanya berisi placeholder. File `secrets.yml` sudah terenkripsi dengan Ansible Vault, tetapi `deploy.yml` belum memakainya dan masih mengambil password staging dari Jenkins credential. Hubungkan Vault ke playbook sebelum menandai seluruh rahasia memakai Vault.
 4. **Metrik `Active connections` (Grafana Panel 8):** Belum diekspos dari aplikasi Express. Bisa diambil dari Nginx (`stub_status` + `nginx-prometheus-exporter`) atau ditambahkan gauge koneksi aktif di `app/middleware/metrics.js`.
 5. **Monolith vs "microservices":** Narasi pengantar PDF menyebut platform e-commerce microservices, tetapi Tugas poin 2 memperbolehkan *"satu aplikasi web sederhana"*. Cantumkan alasan pemilihan arsitektur di bagian Pendahuluan laporan.
 6. **Folder opsional:** Folder `k8s/`, `terraform/`, dan `policy/` saat ini berisi `.gitkeep` dan tidak menjadi syarat wajib PDF.
@@ -266,3 +267,4 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | 2026-12-29 | Maxty40 | Inisialisasi Git, rename `master` → `main`, buat branch `develop`, tambah remote `origin` (`nutech-kelompok8`) |
 | 2026-12-29 | — | Membuat `PROGRESS.md` sebagai tracker resmi progres UAS |
 | 2026-12-29 | — | Integrasi frontend React.js + Vite di `frontend/` (disajikan Express dari `frontend/dist`, UI identik, `VULN-4` & `VULN-5` dipertahankan untuk baseline scan) |
+| 2027-01-01 | — | Crosscheck repo branch `develop`: memperbarui status Jenkins/SonarQube, Ansible Vault, Compose, dan ELK; konfigurasi server dan bukti runtime tetap menunggu verifikasi |

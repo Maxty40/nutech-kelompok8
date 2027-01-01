@@ -31,11 +31,11 @@ Image production seharusnya lebih kecil karena hanya membawa runtime dependency 
 
 ## Stack Compose sehat
 
-Siapkan `.env` lokal (file ini diabaikan Git) dengan `DB_PASSWORD` sebelum menjalankan stack. Compose menyediakan fallback `change_me_local` untuk demo lokal jika variabel belum diset; ganti dengan nilai lokal yang sesuai.
+Siapkan `.env` lokal (file ini diabaikan Git) dengan `DB_PASSWORD` dan `KIBANA_ENCRYPTION_KEY` sebelum menjalankan stack. `.env.example` hanya menyediakan placeholder; ganti keduanya dengan nilai lokal yang sesuai sebelum start.
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
 
-Pastikan kolom status `app` dan `db` menunjukkan `healthy`. `app` menunggu health check database sebelum start, lalu memeriksa endpoint `/health`. Perintah ini memerlukan Docker daemon yang aktif.
+Periksa status `app`, `db`, dan `elasticsearch` pada `docker compose ps`; ketiganya memiliki health check. `app` menunggu database sehat sebelum start. Logstash, Kibana, dan Filebeat belum memiliki Compose health check. Perintah ini memerlukan Docker daemon yang aktif.
