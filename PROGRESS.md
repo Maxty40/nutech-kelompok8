@@ -24,8 +24,8 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | **Umum** | Kelompok, aplikasi objek, integrasi end-to-end | 🟡 Berjalan | Aplikasi target dan beberapa komponen CI/CD serta ELK tersedia di repo; integrasi runtime end-to-end belum dibuktikan |
 | **a** | Repository & Version Control (Git / GitHub / GitFlow) | 🟡 Berjalan | `main`, `develop`, dan beberapa `feature/*` tersedia; branch protection, alur `hotfix/*`, verifikasi publik, dan target commit sebagian anggota masih perlu diselesaikan |
 | **b** | Continuous Integration (Jenkins & SonarQube) | 🟡 Berjalan | Test suite lulus dan coverage exclusion/trigger/email opsional ada; konfigurasi Quality Gate server, webhook, SMTP/penerima, screenshot, serta bukti scan masih belum diverifikasi |
-| **c** | Configuration Management (Ansible) | 🟡 Berjalan | Playbook provision/deploy, inventory staging/production, dan group/host vars sudah masuk; host masih placeholder localhost, Jenkins agent dan Vault belum terintegrasi, idempotency belum diuji |
-| **d** | Continuous Deployment (Jenkins CD & Rollback) | 🟡 Berjalan | Stage deploy/health staging ada, tetapi Jenkins masih memanggil root `deploy.yml`, bukan playbook/inventory baru di `ansible/`; production gate dan rollback belum |
+| **c** | Configuration Management (Ansible) | 🟡 Berjalan | Playbook provision/deploy dan group/host vars tersedia; staging memakai host dari Jenkins `STAGING_HOST`, production masih placeholder localhost, Jenkins agent dan Vault belum terintegrasi, idempotency belum diuji |
+| **d** | Continuous Deployment (Jenkins CD & Rollback) | 🟡 Berjalan | Jenkinsfile sudah memiliki approval gate, deploy production, health check, dan jalur rollback; inventory production masih localhost dan eksekusi runtime belum dibuktikan |
 | **e** | Kontainerisasi & Orkestrasi (Docker & Compose) | 🟡 Berjalan | Compose mendefinisikan 12 service termasuk Nginx, exporters, Prometheus, dan Grafana; 9 service punya health check, Alertmanager belum ada |
 | **f** | Monitoring Infrastruktur & Keamanan (Prometheus & Grafana) | 🟡 Berjalan | Scrape config, lima alert rules, dan dashboard 8 panel sudah ada; Alertmanager dan bukti runtime/notifikasi belum |
 | **g** | Manajemen Log dengan ELK Stack & Filebeat | 🟡 Berjalan | Elasticsearch, Logstash, Kibana, Filebeat, dan label log app/Nginx tersedia; parsing response time Nginx, dashboard, alert, dan bukti runtime masih perlu dilengkapi |
@@ -80,7 +80,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
   - [x] Wajib minimal 1 reviewer sebelum merge
   - [ ] Pipeline CI wajib hijau (status check passed)
   - [x] Larangan *direct push* ke branch utama
-- [ ] Setiap anggota memiliki **minimal 5 commit bermakna (non-merge)** *(saat ini baru 1 commit: `Chore: Init Commit`)*
+- [ ] Setiap anggota memiliki **minimal 5 commit bermakna (non-merge)**
 - [ ] `README.md` lengkap:
   - [x] Penjelasan arsitektur sistem disertai diagram
   - [x] Cara menjalankan proyek lokal step-by-step
@@ -117,7 +117,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 - [ ] Buat playbook `provision.yml` (instal dependensi server target: Docker, Jenkins agent, Python, dsb.) — wajib **idempotent** *(`ansible/provision.yml` ada dan memasang Docker/Python/tools dasar; Jenkins agent belum disiapkan)*
 - [x] Buat playbook `deploy.yml` (pull image terbaru, stop container lama secara graceful, jalankan stack versi terbaru) — wajib **idempotent** *(`ansible/deploy.yml` melakukan pull dan `docker compose up -d`; uji idempotency belum dilakukan)*
-- [x] Buat struktur inventory terpisah: `ansible/inventory/staging/hosts.ini` dan `ansible/inventory/production/hosts.ini` *(keduanya masih memakai `127.0.0.1` sebagai placeholder)*
+- [x] Buat struktur inventory terpisah: `ansible/inventory/staging/hosts.ini` dan `ansible/inventory/production/hosts.ini` *(host staging diberikan oleh Jenkins `STAGING_HOST`; production masih memakai `127.0.0.1` sebagai placeholder)*
 - [x] Gunakan `ansible/group_vars/` dan `ansible/host_vars/` untuk memisahkan environment staging & production
 - [x] Definisikan variabel terpisah minimal:
   - [x] `app_port`
@@ -133,11 +133,11 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 
 - [x] Aplikasi menyediakan endpoint `GET /health` → HTTP 200 `{"status":"healthy"}` (`app/routes/observability.js`)
 - [x] Perluas `Jenkinsfile` setelah stage SAST berhasil:
-  - [x] Stage `Deploy Staging`: eksekusi `ansible-playbook deploy.yml` ke host staging dari variabel Jenkins `STAGING_HOST` *(saat ini memakai root `deploy.yml`, belum playbook `ansible/deploy.yml` dan inventory baru)*
+  - [x] Stage `Deploy Staging`: eksekusi root `deploy.yml` dengan `ansible/inventory/staging/hosts.ini`; host staging diinjeksi dari Jenkins `STAGING_HOST`, dan `DEPLOY_REF` memakai commit yang sedang diuji *(eksekusi runtime belum diverifikasi)*
   - [x] Stage `Health Check Staging`: HTTP GET ke `/health` staging; **GAGAL** otomatis jika bukan HTTP 200 setelah **3 percobaan** dengan jeda **30 detik**
-- [ ] Tambahkan **Production Gate** menggunakan `input` step Jenkins (menunggu approval manual dosen / PIC sebelum deploy ke production)
-- [ ] Tambahkan stage `Deploy Production` & health check production
-- [ ] Implementasikan **rollback otomatis** ke versi sebelumnya jika deploy production / health check gagal (sertakan stage `rollback` di `Jenkinsfile`)
+- [x] Tambahkan **Production Gate** menggunakan `input` step Jenkins untuk approval manual sebelum deploy production *(aktif hanya pada branch `main`; runtime belum diverifikasi)*
+- [x] Tambahkan stage `Deploy Production` dan health check production *(memanggil `ansible/deploy.yml`; inventory production saat ini menunjuk ke `127.0.0.1`, sedangkan health check mengakses `localhost:3000` dari Jenkins)*
+- [x] Tambahkan jalur **rollback** jika deploy atau health check production gagal, termasuk parameter `SIMULATE_PROD_FAILURE` untuk demo *(mekanisme sudah ada di `Jenkinsfile`, tetapi keberhasilan rollback belum diuji)*
 
 ---
 
