@@ -10,6 +10,10 @@ pipeline {
     githubPush()
   }
 
+  parameters {
+    booleanParam(name: 'SIMULATE_PROD_FAILURE', defaultValue: false, description: 'Demo: paksa health check production gagal supaya rollback jalan')
+  }
+
   environment {
     REPOSITORY_URL = 'https://github.com/Maxty40/nutech-kelompok8.git'
   }
@@ -97,6 +101,63 @@ pipeline {
       }
       post { failure { echo 'Health check staging gagal setelah maksimal tiga percobaan.' } }
     }
+
+    stage('Production Gate') {
+      when {
+        beforeInput true
+        branch 'main'
+      }
+      options { timeout(time: 30, unit: 'MINUTES') }
+      input {
+        message 'Deploy ke PRODUCTION?'
+        ok 'Setujui Deploy'
+      }
+      steps {
+        echo 'Deploy production disetujui.'
+      }
+      post { aborted { echo 'Deploy production ditolak atau waktu persetujuan habis.' } }
+    }
+
+    stage('Deploy Production') {
+      when { branch 'main' }
+      steps {
+        catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+          script {
+            env.PROD_OK = 'false'
+            deployProduction()
+            checkProduction(params.SIMULATE_PROD_FAILURE ? '/health-rusak' : '/health')
+            sh 'git rev-parse HEAD > "$JENKINS_HOME/shopsec-last-good"'
+            env.PROD_OK = 'true'
+          }
+        }
+      }
+      post { failure { echo 'Deploy atau health check production gagal, lanjut ke Rollback.' } }
+    }
+
+    stage('Rollback') {
+      when {
+        allOf {
+          branch 'main'
+          expression { env.PROD_OK == 'false' }
+        }
+      }
+      steps {
+        script {
+          def previous = sh(returnStdout: true, script: 'cat "$JENKINS_HOME/shopsec-last-good" 2>/dev/null || true').trim()
+          if (!previous) {
+            error('Belum ada versi production yang sukses, rollback tidak bisa dilakukan.')
+          }
+          echo "Rollback ke commit ${previous}"
+          sh "git checkout -f ${previous}"
+          deployProduction()
+          checkProduction('/health')
+        }
+      }
+      post {
+        success { echo 'Rollback berhasil, versi sebelumnya aktif kembali.' }
+        failure { echo 'Rollback gagal, cek manual.' }
+      }
+    }
   }
 
   post {
@@ -129,4 +190,26 @@ pipeline {
       }
     }
   }
+}
+
+// Build image dari commit yang sedang di-checkout, lalu jalankan playbook production
+def deployProduction() {
+  withCredentials([
+    string(credentialsId: 'staging-db-password', variable: 'DB_PASSWORD'),
+    string(credentialsId: 'kibana-encryption-key', variable: 'KIBANA_ENCRYPTION_KEY')
+  ]) {
+    withEnv(['COMPOSE_PROJECT_NAME=nutech-kelompok8']) {
+      sh 'docker compose build app'
+      sh 'ansible-playbook -i ansible/inventory/production/hosts.ini ansible/deploy.yml'
+    }
+  }
+}
+
+// 3 kali percobaan, jeda 30 detik
+def checkProduction(String path) {
+  for (int attempt = 1; attempt <= 3; attempt++) {
+    if (sh(returnStatus: true, script: "curl --fail --silent --show-error http://localhost:3000${path}") == 0) return
+    if (attempt < 3) sleep time: 30, unit: 'SECONDS'
+  }
+  error('Health check production gagal setelah 3 percobaan.')
 }
