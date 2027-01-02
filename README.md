@@ -105,6 +105,15 @@ Jenkins needs Node.js/npm, SonarScanner, Ansible, `curl`, the `community.docker`
 
 The encrypted `secrets.yml` is present, but the current `deploy.yml` still receives the staging database password from a Jenkins credential and does not load the Vault file. Vault integration and Ansible inventory/provisioning are incomplete.
 
+### How to Trigger the Pipeline
+
+Prerequisite: a Jenkins Multibranch Pipeline job and a GitHub webhook to `https://<jenkins-url>/github-webhook/` (events: pushes and pull requests).
+
+- **Push to `develop`:** runs CI, then staging deployment and health check if `STAGING_HOST` is set.
+- **Pull request to `main`:** runs the CI stages.
+- **Merge into `main`:** runs CI, then waits at the Production Gate for manual approval before deploying. If the production deployment or health check fails, the previous successful version is restored.
+- **Manual run:** use *Build with Parameters* in Jenkins. Tick `SIMULATE_PROD_FAILURE` on `main` to demonstrate rollback.
+
 ## Demo Accounts
 
 | Username | Password | Role |
