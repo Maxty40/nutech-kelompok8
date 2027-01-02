@@ -208,8 +208,12 @@ def deployProduction() {
 // 3 kali percobaan, jeda 30 detik
 def checkProduction(String path) {
   for (int attempt = 1; attempt <= 3; attempt++) {
-    if (sh(returnStatus: true, script: "curl --fail --silent --show-error http://localhost:3000${path}") == 0) return
-    if (attempt < 3) sleep time: 30, unit: 'SECONDS'
+    if (sh(returnStatus: true, script: "curl --fail --silent --show-error http://localhost:3000${path}") == 0) {
+      return
+    }
+    if (attempt < 3) {
+      sleep time: 30, unit: 'SECONDS'
+    }
   }
   error('Health check production gagal setelah 3 percobaan.')
 }
