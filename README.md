@@ -21,7 +21,7 @@ Docker stdout logs from labeled app container
   --> Elasticsearch (port 9200) --> Kibana
 ```
 
-The Compose file currently defines six services: `app`, `db`, `elasticsearch`, `logstash`, `kibana`, and `filebeat`. Nginx, Prometheus, Grafana, Alertmanager, and production deployment/rollback stages are not currently configured. Only `app`, `db`, and Elasticsearch have Compose health checks; runtime health of the stack has not been confirmed in this repository.
+The Compose file defines 12 services: `app`, `db`, `nginx`, `elasticsearch`, `logstash`, `kibana`, `filebeat`, `node-exporter`, `cadvisor`, `nginx-exporter`, `prometheus`, and `grafana`. All 12 services have Compose health checks configured, but their combined runtime health has not been confirmed. Prometheus references an Alertmanager endpoint, but no Alertmanager service is configured.
 
 See [architecture details](docs/architecture.md), [ADRs](docs/adr/), and [current progress](PROGRESS.md).
 
@@ -81,7 +81,7 @@ Available endpoints:
 - Elasticsearch: <http://localhost:9200>
 - Logstash Beats input: port `5044`
 
-The current Compose file has health checks for the app, database, and Elasticsearch. Check `docker compose ps` for their status; health checks are not yet defined for Logstash, Kibana, or Filebeat.
+All 12 Compose services have health checks configured. Check `docker compose ps` for their runtime status; a successful full-stack healthy run has not yet been verified.
 
 Stop the stack and retain named-volume data with:
 
@@ -119,7 +119,7 @@ These are seeded demo credentials for the controlled security exercise. Do not r
 
 - Configure and capture real SonarQube Quality Gate results.
 - Integrate Ansible Vault into staging deployment and add inventory/provisioning.
-- Add Nginx and Prometheus; complete Grafana, alerts, dashboards, and runtime verification.
+- Complete Grafana runtime verification and add Alertmanager with alert delivery evidence.
 - Add Kibana dashboard/alert and verify data ingestion into Elasticsearch.
-- Add production approval, deployment, health check, and rollback stages.
+- Verify the Jenkins production approval, deployment, health check, and rollback stages at runtime.
 - Complete security remediation evidence and project report/presentation.

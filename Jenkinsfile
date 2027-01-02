@@ -74,7 +74,9 @@ pipeline {
       steps {
         sshagent(credentials: ['staging-ssh-key']) {
           withCredentials([string(credentialsId: 'staging-db-password', variable: 'DB_PASSWORD')]) {
-            sh 'ansible-playbook -i "$STAGING_HOST," -u "${STAGING_USER:-deploy}" deploy.yml'
+            withEnv(["DEPLOY_REF=${env.GIT_COMMIT}"]) {
+              sh 'ansible-playbook -i ansible/inventory/staging/hosts.ini -u "${STAGING_USER:-deploy}" -e "ansible_host=${STAGING_HOST}" deploy.yml'
+            }
           }
         }
       }
