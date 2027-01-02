@@ -26,7 +26,7 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
 | **b** | Continuous Integration (Jenkins & SonarQube) | 🟡 Berjalan | Test suite lulus dan coverage exclusion/trigger/email opsional ada; konfigurasi Quality Gate server, webhook, SMTP/penerima, screenshot, serta bukti scan masih belum diverifikasi |
 | **c** | Configuration Management (Ansible) | 🟡 Berjalan | Playbook provision/deploy dan group/host vars tersedia; staging memakai host dari Jenkins `STAGING_HOST`, production masih placeholder localhost, Jenkins agent dan Vault belum terintegrasi, idempotency belum diuji |
 | **d** | Continuous Deployment (Jenkins CD & Rollback) | 🟡 Berjalan | Jenkinsfile sudah memiliki approval gate, deploy production, health check, dan jalur rollback; inventory production masih localhost dan eksekusi runtime belum dibuktikan |
-| **e** | Kontainerisasi & Orkestrasi (Docker & Compose) | 🟡 Berjalan | Compose mendefinisikan 12 service termasuk Nginx, exporters, Prometheus, dan Grafana; 9 service punya health check, Alertmanager belum ada |
+| **e** | Kontainerisasi & Orkestrasi (Docker & Compose) | 🟡 Berjalan | Compose mendefinisikan 12 service dan seluruhnya memiliki health check; status sehat runtime belum diverifikasi, Alertmanager belum ada |
 | **f** | Monitoring Infrastruktur & Keamanan (Prometheus & Grafana) | 🟡 Berjalan | Scrape config, lima alert rules, dan dashboard 8 panel sudah ada; Alertmanager dan bukti runtime/notifikasi belum |
 | **g** | Manajemen Log dengan ELK Stack & Filebeat | 🟡 Berjalan | Elasticsearch, Logstash, Kibana, Filebeat, dan label log app/Nginx tersedia; parsing response time Nginx, dashboard, alert, dan bukti runtime masih perlu dilengkapi |
 | **Docs** | Laporan PDF (40%), Slide & Demo Live (40%), Q&A (20%) | UAS | 🔴 Belum | Bahan ADR & arsitektur awal ada; laporan, slide, dan simulasi demo belum |
@@ -153,8 +153,8 @@ Tracker progres pengerjaan proyek akhir mata kuliah **DevOpsSec**.
   - [x] `db` (PostgreSQL 16)
   - [x] `nginx` (reverse proxy dengan `nginx.conf` kustom)
   - [x] `prometheus` (monitoring)
-- [ ] Pastikan **setiap service** di `docker-compose.yml` memiliki:
-  - [ ] `healthcheck` (`interval`, `timeout`, `retries`) *(sudah di 9/12 service: app, db, Nginx, Elasticsearch, node-exporter, cAdvisor, Nginx exporter, Prometheus, Grafana; Logstash, Kibana, Filebeat belum)*
+- [x] Pastikan **setiap service** di `docker-compose.yml` memiliki:
+  - [x] `healthcheck` (`interval`, `timeout`, `retries`) *(sudah didefinisikan pada 12/12 service; status sehat seluruh service saat runtime belum diverifikasi)*
   - [x] `restart: unless-stopped` *(terdefinisi di semua 12 service)*
   - [x] Named `networks` (`ecommerce-net`)
   - [x] Named `volumes` (`postgres_data`, `elasticsearch_data`, `filebeat_data`, `nginx_logs`, `prometheus_data`, `grafana_data`)

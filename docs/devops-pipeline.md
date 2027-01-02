@@ -55,4 +55,4 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Periksa status `app`, `db`, dan `elasticsearch` pada `docker compose ps`; ketiganya memiliki health check. `app` menunggu database sehat sebelum start. Logstash, Kibana, dan Filebeat belum memiliki Compose health check. Perintah ini memerlukan Docker daemon yang aktif.
+Seluruh 12 service memiliki Compose health check. `app` menunggu database sehat, dan Filebeat menunggu Logstash sehat sebelum start. Periksa `docker compose ps` untuk status runtime; seluruh service belum dibuktikan sehat bersama-sama. Perintah ini memerlukan Docker daemon yang aktif.
